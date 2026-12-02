@@ -110,6 +110,31 @@ NHANES es una encuesta nacional con examen físico y laboratorio, de acceso púb
 
 **Por qué Brown-Forsythe y no el Levene clásico:** el Levene con la media es sensible a colas pesadas y rechazaría por la cola, no por diferencias de dispersión. Centrar en la mediana lo hace robusto.
 
+### 2.5 Partición y preprocesamiento (Fase 2.0 · `src/preprocessing.py` · rol: Backend & ML / QA)
+- Muestra analítica: 3.174 (se excluyen 54 casos sin T o con faltantes en confusores de < 1%). Excluir no ajusta nada, así que se hace antes de partir.
+- **Partición única** 80/20 estratificada por `prediabetes_plus`, `random_state = 42`: Train 2.539, Test 635, prevalencia 0,499 en ambas.
+- Toda imputación, escalado y PCA se ajusta en Train dentro de un `Pipeline`/`ColumnTransformer`. **Tests de QA anti-fuga:** la matriz de Train es idéntica se pase o no Test al preprocesamiento, y las componentes del PCA no cambian aunque Test se altere ×100.
+
+### 2.6 Gauss-Markov, influencia y VIF (Fase 2.1–2.4 · `src/regression.py`)
+Modelo de referencia (Train): HbA1c ~ activo + Z. R² = 0,052, R²aj = 0,042, F significativo.
+
+| Supuesto | Resultado | Remediación |
+|---|---|---|
+| Homocedasticidad | Breusch-Pagan p = 0,015; White (forma especial) p < 10⁻⁴. Dispersión creciente en ajustados altos. | **Errores robustos HC3.** |
+| Normalidad de residuos | JB enorme; asimetría 5,3, curtosis 59 (cola de diabetes no diagnosticada). | Inferencia asintótica (n = 2.539). log(Y) baja la asimetría a 2,6 pero no la elimina y se pierde la escala clínica: **se descarta**. |
+| Independencia | DW = 1,94. Datos transversales, orden de filas arbitrario. | No aplica; se reporta por completitud. |
+| Influencia | 25 outliers \|r\| > 3, 33 leverage alto, 65 Cook > 4/n, **0 Cook > 0,5** (máx. 0,08). | **Se conservan** (casos reales). Sensibilidad: coeficiente de `activo` en 5 especificaciones (MCO, HC3, Huber, sin Cook > 4/n, log): siempre ≈ 0 y p > 0,5. |
+| Multicolinealidad | Confusores: VIF máx. 2,6. Con antropometría: peso 11,1, IMC 9,4 (r = 0,84–0,88). | **Se conserva solo la cintura** (VIF 1,2; R²aj 0,072 → 0,070). Alternativa: Ridge en la Fase 3. |
+
+**Hallazgo central:** el coeficiente ajustado de `activo` es −0,008 (IC 95% [−0,057; 0,040], p = 0,73), frente a −0,055 crudo en H1. La asociación cruda se explica casi entera por los confusores. Insumo directo para el debate de la Fase 4.
+
+### 2.7 PCA (Fase 2.5)
+12 marcadores (antropometría, presión, lípidos, log PCR, log actividad, sueño, sedentarismo, edad). Mediana + estandarización + PCA ajustados solo en Train.
+- Kaiser: 5 componentes (λ5 = 1,001, límite), 69% de varianza. Codo: después de PC1 (λ = 3,15 → 1,63). Los criterios difieren porque, fuera de la adiposidad, las variables están poco correlacionadas.
+- **Decisión:** 2 componentes para interpretación y para el módulo de diagnóstico de la app (40%); 5 si se usan como features.
+- PC1 "adiposidad e inflamación" (26%: peso, cintura, IMC ≈ 0,92; PCR +0,49; HDL −0,44). PC2 "presión arterial" (14%: PAD 0,86, PAS 0,76). PC3 "envejecimiento y sedentarismo" (12%: edad 0,71; actividad −0,57).
+- Estabilidad: la varianza de PC1–PC3 en Test (3,15 / 1,54 / 1,57) es similar a la de Train (3,15 / 1,63 / 1,40).
+
 ## Entrada 3 — Autopsia de Experimentos Fallidos
 *(pendiente: al menos 2 experimentos)*
 

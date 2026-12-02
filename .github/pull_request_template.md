@@ -1,7 +1,8 @@
 ## Qué cambia
-<!-- Una o dos oraciones. Enlazar el issue: "Cierra #N" -->
+<!-- Una o dos oraciones. Enlazar el issue con "Closes #N": GitHub solo reconoce las palabras
+     clave en inglés (close/closes/fix/fixes/resolve/resolves). "Cierra #N" NO cierra el issue. -->
 
-Cierra #
+Closes #
 
 ## Fase / rol
 - [ ] Fase 1 · Inferencia y ANOVA

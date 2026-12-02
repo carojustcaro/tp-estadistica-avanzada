@@ -36,7 +36,10 @@ NHANES es una encuesta nacional con examen físico y laboratorio, de acceso púb
 | Examinado en MEC | 4.593 |
 | Sin diabetes diagnosticada | 3.470 |
 | Sin insulina ni hipoglucemiantes | 3.388 |
-| HbA1c disponible | **3.231** |
+| HbA1c disponible | 3.231 |
+| HbA1c plausible (≥ 4%) — agregado en Fase 1, ver Entrada 2.2 | **3.228** |
+
+*(El chequeo de viabilidad de abajo se corrió en el Sprint 0 sobre N = 3.231, antes de la regla de plausibilidad.)*
 
 **Chequeo de viabilidad** (`python -m src.viability`):
 - T: 1.801 activos vs. 1.405 inactivos (25 sin dato). Mediana MVPA 210 min/sem; 29,8% reporta 0 min.
@@ -63,12 +66,12 @@ NHANES es una encuesta nacional con examen físico y laboratorio, de acceso púb
 
 ### 2.1 Datos faltantes (Fase 1.1 · `src/missing.py` · rol: Backend & ML)
 
-**Test de Little (MCAR):** χ² = 610,3, gl = 346, p ≈ 7 × 10⁻¹⁷ sobre 11 variables numéricas (43 patrones). Se rechaza MCAR. Con N = 3.231 el test detecta desvíos chicos y supone normalidad multivariada, por eso se transformaron PCR y minutos de actividad a logaritmo. El rechazo no dice qué explica el faltante: eso se documentó con regresiones logísticas del indicador de faltante.
+**Test de Little (MCAR):** χ² = 589,7, gl = 338, p ≈ 6 × 10⁻¹⁶ sobre 11 variables numéricas (42 patrones; N = 3.228). Se rechaza MCAR. Con N = 3.228 el test detecta desvíos chicos y supone normalidad multivariada, por eso se transformaron PCR y minutos de actividad a logaritmo. El rechazo no dice qué explica el faltante: eso se documentó con regresiones logísticas del indicador de faltante.
 
 | Variable | % | Evidencia | Mecanismo | Decisión |
 |---|---|---|---|---|
-| `pir` | 14,2 | Falta más con menor educación (OR 0,47–0,66) y en nacidos fuera de EE.UU. (OR 0,69). HbA1c igual (p = 0,19). | MAR + MNAR plausible | `IterativeImputer` + indicador `pir_faltante`. Sensibilidad: casos completos y ajuste δ. |
-| `pas` / `pad` | 9,4 | Mujeres (OR 1,48), edad (OR 1,03/año), menor educación, inactivos (OR 0,73). | MAR | No es confusor. Mediana dentro del Pipeline (PCA, torneo). |
+| `pir` | 14,2 | Falta más con menor educación (OR 0,47–0,66) y en nacidos fuera de EE.UU. (OR 0,69). HbA1c igual (p = 0,16). | MAR + MNAR plausible | `IterativeImputer` + indicador `pir_faltante`. Sensibilidad: casos completos y ajuste δ. |
+| `pas` / `pad` | 9,4 | Mujeres (OR 1,49), edad (OR 1,03/año), menor educación, inactivos (OR 0,74). | MAR | No es confusor. Mediana dentro del Pipeline (PCA, torneo). |
 | `alcohol` | 5,6 | Etnia, educación y edad (LR p ≈ 5 × 10⁻²²). | MAR | Categoría "No informado". |
 | `pcr`, `hdl`, `col_total` | 2,5–3,3 | Faltan en bloque (muestra no procesada). | MCAR plausible | Mediana dentro del Pipeline. |
 | `imc`, `cintura`, `peso` | 1,4–5,3 | Medición no realizable. | MAR | Mediadores: fuera del ajuste causal. Imputación iterativa para PCA y torneo. |
@@ -78,9 +81,22 @@ NHANES es una encuesta nacional con examen físico y laboratorio, de acceso púb
 
 **Por qué el indicador `pir_faltante`:** si el ingreso es MNAR, el hecho de no responder contiene información sobre el ingreso. El indicador deja que el modelo la use en vez de asumir que la imputación la recupera completa.
 
-### 2.2 Valores extremos de HbA1c (pendiente de cerrar en Fase 2)
-- HbA1c < 4% (3 casos; mínimo 2,8%, ~34 mg/dL de glucosa media estimada): fisiológicamente implausible → candidato a exclusión como error de medición, con análisis de sensibilidad.
+### 2.2 Valores extremos de HbA1c
+- **Decisión (Fase 1, issue #3):** HbA1c < 4% (3 casos: 2,8%, 3,8% y 3,9%) se excluye como error de medición. 4% equivale a ~68 mg/dL de glucosa media estimada (eAG = 28,7 × HbA1c − 46,7); por debajo, la glucemia sostenida durante 3 meses es incompatible con una persona ambulatoria sin tratamiento. Causas probables: hemoglobinopatía, vida eritrocitaria acortada (hemólisis, sangrado, transfusión) o error de laboratorio. La regla se fijó por criterio fisiológico, **antes** de mirar su efecto sobre los resultados. Implementación: `cohort(hba1c_min=4.0)`; con `hba1c_min=None` se reconstruye la cohorte de 3.231 para el análisis de sensibilidad. N final: 3.228.
 - HbA1c ≥ 9% (11 casos; máximo 14,3%): casos reales de diabetes no diagnosticada → se conservan; se evalúan con distancia de Cook y errores robustos (HC3) o regresión de Huber.
+
+### 2.3 Contrastes de hipótesis (Fase 1.2 · `src/inference.py` · rol: Backend & ML)
+α = 0,05 fijado a priori; Bonferroni α/2 = 0,025 informado como control por familia.
+
+| Contraste | Supuesto revisado | Resultado del supuesto | Remediación | Resultado |
+|---|---|---|---|---|
+| **H1** HbA1c activos vs. inactivos | Normalidad | Asimetría ≈ 4,8, curtosis en exceso 46–56 (cola derecha de diabetes no diagnosticada). No se usó Shapiro-Wilk: con n > 1.400 rechaza ante cualquier desvío. | TCL para la media (n grande) + **Mann-Whitney U** como chequeo robusto. | Welch t = −2,54 (gl 2.657), p = 0,011; diferencia −0,055 [−0,097; −0,013]; d = −0,09. Mann-Whitney p = 0,015. |
+| | Homocedasticidad | Levene (Brown-Forsythe) W = 10,2, p = 0,0014: DE 0,53 vs. 0,66. | **Welch** en lugar de Student. | |
+| **H2** actividad × educación | Esperadas ≥ 5 | Mínima 122,9. | — | χ² = 63,9 (gl 4), p ≈ 4 × 10⁻¹³; V de Cramér = 0,14. Activos: 41% (< 9º grado) a 65% (universitario). |
+
+**Lectura:** H1 es estadísticamente significativa pero el efecto es muy chico (d ≈ −0,09, casi igual al d mínimo detectable con potencia 80%, 0,10). H2 muestra que la educación se asocia con la actividad: junto con su asociación con la HbA1c, la califica como **confusor** para la Fase 4.
+
+**Por qué Brown-Forsythe y no el Levene clásico:** el Levene con la media es sensible a colas pesadas y rechazaría por la cola, no por diferencias de dispersión. Centrar en la mediana lo hace robusto.
 
 ## Entrada 3 — Autopsia de Experimentos Fallidos
 *(pendiente: al menos 2 experimentos)*

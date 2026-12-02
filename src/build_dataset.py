@@ -27,6 +27,7 @@ RAW_DIR = ROOT / "data" / "raw"
 OUT_PATH = ROOT / "data" / "processed" / "cohorte_50plus.csv"
 
 AGE_MIN = 50
+HBA1C_MIN = 4.0  # % · umbral de plausibilidad fisiológica (ver cohort())
 
 
 def read_xpt(name: str) -> pd.DataFrame:
@@ -161,7 +162,15 @@ def build() -> pd.DataFrame:
     return df
 
 
-def cohort(df: pd.DataFrame, verbose: bool = True) -> pd.DataFrame:
+def cohort(df: pd.DataFrame, verbose: bool = True,
+           hba1c_min: float | None = HBA1C_MIN) -> pd.DataFrame:
+    """Aplica los criterios de inclusión en orden y reporta el N de cada paso.
+
+    hba1c_min: umbral de plausibilidad. HbA1c < 4% implica una glucosa media estimada
+    < 68 mg/dL sostenida 3 meses, incompatible con una persona ambulatoria sin tratamiento:
+    se trata como error de medición (hemoglobinopatía, vida eritrocitaria acortada, error
+    de laboratorio). `hba1c_min=None` conserva esos casos para el análisis de sensibilidad.
+    """
     steps = [
         ("Total P_DEMO", pd.Series(True, index=df.index)),
         (f"Edad >= {AGE_MIN}", df["edad"] >= AGE_MIN),
@@ -170,6 +179,8 @@ def cohort(df: pd.DataFrame, verbose: bool = True) -> pd.DataFrame:
         ("Sin insulina ni hipoglucemiantes", (df["insulina"] != 1) & (df["hipoglucemiantes"] != 1)),
         ("HbA1c disponible", df["hba1c"].notna()),
     ]
+    if hba1c_min is not None:
+        steps.append((f"HbA1c plausible (>= {hba1c_min:g}%)", df["hba1c"] >= hba1c_min))
     mask = pd.Series(True, index=df.index)
     for label, cond in steps:
         mask &= cond

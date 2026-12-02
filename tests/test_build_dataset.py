@@ -84,8 +84,16 @@ def cohorte():
 @pytest.mark.skipif(not hay_datos, reason="Faltan los .xpt: correr python -m src.data_download")
 class TestContratoCohorte:
     def test_tamano_muestral(self, cohorte):
-        assert len(cohorte) == 3231
+        assert len(cohorte) == 3228
         assert len(cohorte) >= 1500  # requisito del enunciado
+
+    def test_excluye_hba1c_implausible(self, cohorte):
+        assert cohorte["hba1c"].min() >= 4.0
+
+    def test_sensibilidad_conserva_los_3_implausibles(self):
+        completa = cohort(build(), verbose=False, hba1c_min=None)
+        assert len(completa) == 3231
+        assert (completa["hba1c"] < 4.0).sum() == 3
 
     def test_un_registro_por_persona(self, cohorte):
         assert cohorte.index.is_unique

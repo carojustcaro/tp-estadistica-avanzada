@@ -96,6 +96,18 @@ NHANES es una encuesta nacional con examen físico y laboratorio, de acceso púb
 
 **Lectura:** H1 es estadísticamente significativa pero el efecto es muy chico (d ≈ −0,09, casi igual al d mínimo detectable con potencia 80%, 0,10). H2 muestra que la educación se asocia con la actividad: junto con su asociación con la HbA1c, la califica como **confusor** para la Fase 4.
 
+### 2.4 ANOVA de un factor: HbA1c por etnia (Fase 1.3 · `one_way_anova`, `games_howell`)
+
+| Supuesto | Diagnóstico | Remediación |
+|---|---|---|
+| Normalidad por grupo | Asimetría > 4 en 4 de 6 grupos; solo "Negro no hispano" (1,7) y "Otra/multirracial" (0,6) moderados. | TCL (n ≥ 112 por grupo) + **Kruskal-Wallis** como prueba basada en rangos. |
+| Homocedasticidad | Levene (B-F) W = 6,97, p ≈ 2 × 10⁻⁶; DE de 0,38 a 0,89. | **ANOVA de Welch** como prueba principal; el clásico queda de referencia. |
+| Comparaciones múltiples | 15 pares → 54% de chance de al menos un falso positivo sin corregir. | **Games-Howell** (no Tukey, que asume varianzas iguales; no Bonferroni, demasiado conservador con 15 pares). |
+
+**Resultados:** Welch F = 17,1 (gl 5; 673), p ≈ 7 × 10⁻¹⁶; Kruskal-Wallis H = 123,9, p ≈ 5 × 10⁻²⁵; ω² = 0,020 (efecto pequeño). Games-Howell: 5 de 15 pares significativos; "Blanco no hispano" (5,61%) es el grupo más bajo y difiere de "Asiático", "Negro no hispano" y "Otro hispano".
+
+**Decisión:** la etnia entra al conjunto de ajuste de la Fase 4. Limitación anotada para la Entrada 4: la HbA1c puede diferir entre grupos étnicos con igual glucemia, así que parte de la diferencia puede ser de medición.
+
 **Por qué Brown-Forsythe y no el Levene clásico:** el Levene con la media es sensible a colas pesadas y rechazaría por la cola, no por diferencias de dispersión. Centrar en la mediana lo hace robusto.
 
 ## Entrada 3 — Autopsia de Experimentos Fallidos

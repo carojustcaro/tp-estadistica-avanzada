@@ -1,0 +1,44 @@
+name: Quality Gate
+
+# Corre en cada PR hacia main y en cada push a main.
+# Si falla, el PR queda [BLOQUEADO] y no se hace merge.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint (ruff)
+        run: ruff check .
+
+      # Los .xpt no se versionan: se cachean entre corridas para no pedirlos al CDC cada vez
+      - name: Cache de datos NHANES
+        id: cache-nhanes
+        uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: nhanes-p-${{ hashFiles('src/data_download.py') }}
+
+      - name: Descargar datos NHANES
+        if: steps.cache-nhanes.outputs.cache-hit != 'true'
+        run: python -m src.data_download
+
+      - name: Tests (pytest)
+        run: pytest -v

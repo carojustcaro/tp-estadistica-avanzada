@@ -69,6 +69,8 @@ NHANES es una encuesta nacional con examen físico y laboratorio, de acceso púb
 *(pendiente: justificación arco por arco del DAG, latentes y amenazas a la validez)*
 
 ## Entrada 5 — Trazabilidad y Uso Ético de Asistentes de IA
-*(registrar desde ahora: sesiones con Claude, prompts de diseño, errores detectados y tests que los refutan)*
+
 
 - **Sesión IA-01 · 2026-12-02** · Selección del enfoque, descarga de datos y construcción de la cohorte. Error detectado: el script de descarga intentó bajar P_PFQ, que no existe en este ciclo (el servidor responde 200 con una página HTML). Corrección: se valida que el archivo empiece con la cabecera `HEADER` de XPORT.
+
+- **2026-12-02** · Revisé los extremos de HbA1c en la cohorte: hay 3 valores por debajo de 4% y 11 de 9% o más. El de 14,3% corresponde a una persona sin seguro y sin análisis en 3 años. No se cambió ningún archivo, y el proyecto todavía no está en git ni en GitHub.

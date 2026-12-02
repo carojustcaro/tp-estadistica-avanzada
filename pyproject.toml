@@ -1,0 +1,17 @@
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+# E/W: estilo PEP8 · F: errores (imports sin usar, variables indefinidas) · I: orden de imports
+# B: bugs comunes · NPY: malas prácticas de NumPy
+select = ["E", "W", "F", "I", "B", "NPY"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "datos: requiere los .xpt de NHANES en data/raw (python -m src.data_download)",
+]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]

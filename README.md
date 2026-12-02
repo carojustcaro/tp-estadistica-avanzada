@@ -1,8 +1,79 @@
-# tp-estadistica-avanzada
+# Actividad física y control glucémico en adultos de 50+ años
 
 [![Quality Gate](https://github.com/carojustcaro/tp-estadistica-avanzada/actions/workflows/quality-gate.yml/badge.svg)](https://github.com/carojustcaro/tp-estadistica-avanzada/actions/workflows/quality-gate.yml)
+![Python](https://img.shields.io/badge/python-3.11-blue)
+![Datos](https://img.shields.io/badge/datos-NHANES%202017--2020-informational)
+![Estado](https://img.shields.io/badge/estado-Fase%203%20de%205-yellow)
 
-Trabajo práctico integrador de la materia Estadística Avanzada. Fuente de datos: National Health and Nutrition Examination Survey (NHANES), ciclo 2017–marzo 2020 prepandemia.
+Trabajo Práctico Integrador de **Estadística Aplicada y Modelos de Regresión** (UCA, 2026). Modalidad individual.
+
+| Pregunta | Tipo | Fase |
+|---|---|---|
+| ¿Quién tiene prediabetes o diabetes no diagnosticada (HbA1c ≥ 5,7%)? | Predictiva · $P(Y \mid X)$ | 3 |
+| En adultos de 50+ sin diagnóstico de diabetes, ¿cuánto reduce la HbA1c cumplir ≥ 150 min/semana de actividad moderada a vigorosa? | Causal · $P(Y \mid do(T))$ | 4 |
+
+**Datos:** [NHANES](https://wwwn.cdc.gov/nchs/nhanes/) 2017–marzo 2020 prepandemia (CDC). Encuesta nacional de EE.UU. con examen físico y laboratorio. Cohorte: **3.228 adultos de 50+ años** examinados, sin diabetes diagnosticada ni medicación hipoglucemiante, con HbA1c plausible (≥ 4%).
+
+---
+
+## Flujo del proyecto
+
+```mermaid
+flowchart LR
+    A[CDC · 15 archivos .xpt] -->|src/data_download| B[Cohorte 50+ sin diagnóstico<br/>N = 3.228]
+    B --> F1[Fase 1<br/>Faltantes · Contrastes · ANOVA]
+    B -->|partición única 80/20| S[Train 2.539 · Test 635]
+    S --> F2[Fase 2<br/>MCO · Gauss-Markov · VIF · PCA]
+    S --> F3[Fase 3<br/>Torneo de 4 familias · calibración]
+    S --> F4[Fase 4<br/>DAG · DoWhy · DML]
+    F3 --> APP[Fase 5 · App]
+    F4 --> APP
+```
+
+## Contrato de datos
+
+| Rol causal | Variables |
+|---|---|
+| **Y** resultado | `hba1c` (%) · `prediabetes_plus` (HbA1c ≥ 5,7) |
+| **T** tratamiento | `activo` (≥ 150 min/sem de actividad moderada a vigorosa, vigorosa × 2) · `mvpa_min` |
+| **Z** confusores | edad, sexo, etnia, educación, índice ingreso/pobreza, estado civil, nacido en EE.UU., tabaquismo, alcohol, seguro de salud, ECV previa, artritis, cáncer |
+| **M** mediadores | IMC, cintura, peso (no se ajustan para el efecto total) |
+| **C** colisionadores | diagnóstico previo de prediabetes, análisis de glucosa en los últimos 3 años (nunca se condiciona) |
+
+## Hallazgos hasta ahora
+
+| Fase | Resultado principal |
+|---|---|
+| **1 · Faltantes** | No son MCAR (Little χ² = 590, p ≈ 6×10⁻¹⁶). MAR documentado: la educación predice los faltantes de ingreso, presión y alcohol. Ingreso con MNAR plausible → imputación + indicador. |
+| **1 · Contrastes** | Activos vs. inactivos: −0,055 puntos de HbA1c (Welch p = 0,011), pero d = −0,09. La actividad depende de la educación (χ² p ≈ 10⁻¹³): confusor. |
+| **1 · ANOVA** | HbA1c difiere por etnia (Welch F = 17,1, p ≈ 10⁻¹⁵; ω² = 0,02). Games-Howell: el grupo blanco no hispano es el más bajo. |
+| **2 · MCO** | **Ajustando por confusores, el coeficiente de la actividad cae a −0,008 (p = 0,73).** La diferencia cruda era confusión. Resultado robusto a HC3, Huber, outliers y log(Y). |
+| **2 · Supuestos** | Heterocedasticidad (BP p = 0,015) → HC3. Residuos con cola pesada (diabetes no diagnosticada, casos reales). VIF: peso/IMC/cintura colineales → solo cintura. |
+| **2 · PCA** | PC1 adiposidad e inflamación (26%), PC2 presión arterial (14%), PC3 envejecimiento y sedentarismo (12%). |
+| **3 · Torneo** | Gana la logística Lasso (AUC Test 0,656, ECE 0,04). El RF no supera al modelo lineal. Naive Bayes, mal calibrado (ECE 0,10). La actividad física no tiene valor predictivo (Lasso la lleva a 0; 20ª por permutación). |
+
+El detalle de cada decisión, los supuestos violados y los experimentos fallidos están en [`BITACORA.md`](BITACORA.md).
+
+## Estructura del repositorio
+
+```
+├── src/
+│   ├── data_download.py   # descarga de los .xpt del CDC
+│   ├── build_dataset.py   # cohorte y contrato de datos
+│   ├── viability.py       # chequeo de viabilidad (Sprint 0)
+│   ├── missing.py         # auditoría de faltantes: Little (EM), modelos MAR
+│   ├── inference.py       # Welch, χ², ANOVA (Welch/Kruskal), Games-Howell
+│   ├── preprocessing.py   # partición única y pipelines sin fuga
+│   ├── regression.py      # MCO, Gauss-Markov, influencia, VIF
+│   └── models.py          # torneo: logística, Naive Bayes, CART, Random Forest
+├── notebooks/
+│   └── TP_Integrador_Final.ipynb   # notebook maestro (Restart & Run All)
+├── tests/                 # pytest: lógica, contrato de la cohorte y anti-fuga
+├── artifacts/             # modelos serializados (se generan con el notebook)
+├── app/                   # web app (Fase 5)
+├── BITACORA.md            # cuaderno de decisiones de ingeniería
+└── .github/               # Quality Gate (CI) y plantillas de PR e issue
+```
 
 ## Cómo reproducir
 
@@ -10,9 +81,24 @@ Trabajo práctico integrador de la materia Estadística Avanzada. Fuente de dato
 python -m venv .venv
 .venv\Scripts\activate            # Windows (en Linux/Mac: source .venv/bin/activate)
 pip install -r requirements-dev.txt
-python -m src.data_download       # descarga los .xpt del CDC a data/raw/
+python -m src.data_download       # descarga los .xpt del CDC a data/raw/ (~27 MB)
 python -m src.build_dataset       # arma la cohorte en data/processed/
-python -m src.viability           # chequeo de viabilidad (Sprint 0)
+python -m src.missing             # auditoría de faltantes (Fase 1.1)
 ruff check .                      # estilo
-pytest                            # tests
+pytest                            # tests (los de integración necesitan data/raw/)
+jupyter nbconvert --to notebook --execute --inplace notebooks/TP_Integrador_Final.ipynb
 ```
+
+Semilla fija (`random_state = 42`) en toda la aleatoriedad.
+
+## Flujo de trabajo y calidad
+
+Marco Scrum con los cuatro roles ejercidos por una persona (modalidad individual):
+- **Project Lead:** issues por fase en milestones; cada cambio entra por PR a `main`.
+- **Backend & ML:** módulos en `src/` con funciones testeables; el notebook solo orquesta y narra.
+- **QA:** Quality Gate en GitHub Actions (`ruff` + `pytest`) y checklist de PR con veredicto `[APROBADO]` / `[BLOQUEADO]`. Tests anti-fuga: el preprocesamiento de Train no cambia al pasarle Test, y el PCA no se altera aunque Test se modifique.
+- **Frontend:** web app (Fase 5, pendiente).
+
+## Web app
+
+*Pendiente (Fase 5): módulos de diagnóstico/PCA, simulador predictivo y simulador causal.*

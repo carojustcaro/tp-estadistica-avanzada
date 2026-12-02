@@ -60,7 +60,27 @@ NHANES es una encuesta nacional con examen físico y laboratorio, de acceso púb
 ---
 
 ## Entrada 2 — Matriz de Decisiones Estadísticas y Supuestos
-*(pendiente: Fases 1 y 2)*
+
+### 2.1 Datos faltantes (Fase 1.1 · `src/missing.py` · rol: Backend & ML)
+
+**Test de Little (MCAR):** χ² = 610,3, gl = 346, p ≈ 7 × 10⁻¹⁷ sobre 11 variables numéricas (43 patrones). Se rechaza MCAR. Con N = 3.231 el test detecta desvíos chicos y supone normalidad multivariada, por eso se transformaron PCR y minutos de actividad a logaritmo. El rechazo no dice qué explica el faltante: eso se documentó con regresiones logísticas del indicador de faltante.
+
+| Variable | % | Evidencia | Mecanismo | Decisión |
+|---|---|---|---|---|
+| `pir` | 14,2 | Falta más con menor educación (OR 0,47–0,66) y en nacidos fuera de EE.UU. (OR 0,69). HbA1c igual (p = 0,19). | MAR + MNAR plausible | `IterativeImputer` + indicador `pir_faltante`. Sensibilidad: casos completos y ajuste δ. |
+| `pas` / `pad` | 9,4 | Mujeres (OR 1,48), edad (OR 1,03/año), menor educación, inactivos (OR 0,73). | MAR | No es confusor. Mediana dentro del Pipeline (PCA, torneo). |
+| `alcohol` | 5,6 | Etnia, educación y edad (LR p ≈ 5 × 10⁻²²). | MAR | Categoría "No informado". |
+| `pcr`, `hdl`, `col_total` | 2,5–3,3 | Faltan en bloque (muestra no procesada). | MCAR plausible | Mediana dentro del Pipeline. |
+| `imc`, `cintura`, `peso` | 1,4–5,3 | Medición no realizable. | MAR | Mediadores: fuera del ajuste causal. Imputación iterativa para PCA y torneo. |
+| `activo` y confusores < 1% | ≤ 0,8 | — | — | Exclusión (casos completos). |
+
+**Por qué no imputar con la media sobre toda la base:** subestima la varianza, rompe las correlaciones con los predictores del faltante (que es justamente lo que define MAR) y, si se ajusta antes de la partición, filtra información de Test a Train. Toda imputación se ajusta solo en Train dentro de un `Pipeline`.
+
+**Por qué el indicador `pir_faltante`:** si el ingreso es MNAR, el hecho de no responder contiene información sobre el ingreso. El indicador deja que el modelo la use en vez de asumir que la imputación la recupera completa.
+
+### 2.2 Valores extremos de HbA1c (pendiente de cerrar en Fase 2)
+- HbA1c < 4% (3 casos; mínimo 2,8%, ~34 mg/dL de glucosa media estimada): fisiológicamente implausible → candidato a exclusión como error de medición, con análisis de sensibilidad.
+- HbA1c ≥ 9% (11 casos; máximo 14,3%): casos reales de diabetes no diagnosticada → se conservan; se evalúan con distancia de Cook y errores robustos (HC3) o regresión de Huber.
 
 ## Entrada 3 — Autopsia de Experimentos Fallidos
 *(pendiente: al menos 2 experimentos)*

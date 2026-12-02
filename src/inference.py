@@ -8,6 +8,8 @@ IC 95% de la diferencia y tamaño del efecto, más una medida de potencia.
 - `two_sample_test`: Welch t (no asume varianzas iguales) + Levene + Mann-Whitney como
   chequeo robusto + d de Cohen / g de Hedges + efecto mínimo detectable con potencia 80%.
 - `chi2_independence`: χ² de independencia + V de Cramér + residuos estandarizados.
+- `one_way_anova`: Levene → ANOVA clásico / Welch / Kruskal-Wallis con tamaños de efecto.
+- `games_howell`: post-hoc sin supuesto de varianzas iguales.
 """
 
 from __future__ import annotations
@@ -15,6 +17,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 from scipy import stats
+from statsmodels.stats.oneway import anova_oneway
 from statsmodels.stats.power import TTestIndPower
 
 ALPHA = 0.05
@@ -66,6 +69,72 @@ def two_sample_test(a: pd.Series, b: pd.Series, alpha: float = ALPHA, power: flo
         "U_mann_whitney": mw.statistic, "p_mann_whitney": mw.pvalue, "r_biserial_rangos": r_rb,
         "d_min_detectable_80": mde,
     })
+
+
+def one_way_anova(df: pd.DataFrame, y: str, group: str) -> dict:
+    """ANOVA de un factor con diagnóstico de supuestos y sus alternativas.
+
+    Devuelve: forma por grupo, Levene (Brown-Forsythe), ANOVA clásico (F, η²),
+    ANOVA de Welch (no asume varianzas iguales, ω²) y Kruskal-Wallis (rangos, ε²).
+    """
+    d = df[[y, group]].dropna()
+    groups = {k: v[y].to_numpy() for k, v in d.groupby(group)}
+    samples = list(groups.values())
+    n, k = len(d), len(groups)
+
+    forma = pd.DataFrame({g: describe_shape(x) for g, x in groups.items()}).T
+
+    levene = stats.levene(*samples, center="median")
+    f_clasico = stats.f_oneway(*samples)
+    grand = d[y].mean()
+    ss_between = sum(len(x) * (x.mean() - grand) ** 2 for x in samples)
+    ss_total = ((d[y] - grand) ** 2).sum()
+    eta2 = ss_between / ss_total
+    ms_within = (ss_total - ss_between) / (n - k)
+    omega2 = (ss_between - (k - 1) * ms_within) / (ss_total + ms_within)
+
+    welch = anova_oneway(d[y], d[group], use_var="unequal", welch_correction=True)
+    kruskal = stats.kruskal(*samples)
+    epsilon2 = (kruskal.statistic - k + 1) / (n - k)
+
+    return {
+        "forma": forma, "n": n, "k": k,
+        "levene_W": levene.statistic, "p_levene": levene.pvalue,
+        "F_clasico": f_clasico.statistic, "p_clasico": f_clasico.pvalue, "eta2": eta2, "omega2": omega2,
+        "F_welch": welch.statistic, "gl_welch": (welch.df_num, welch.df_denom), "p_welch": welch.pvalue,
+        "H_kruskal": kruskal.statistic, "p_kruskal": kruskal.pvalue, "epsilon2": epsilon2,
+    }
+
+
+def games_howell(df: pd.DataFrame, y: str, group: str, alpha: float = ALPHA) -> pd.DataFrame:
+    """Comparaciones post-hoc de Games-Howell.
+
+    No asume varianzas iguales ni tamaños iguales (a diferencia de Tukey HSD). Para cada par:
+    t = (ȳ_i − ȳ_j) / sqrt(s²_i/n_i + s²_j/n_j), gl de Welch, y el p-valor sale de la
+    distribución del rango estudentizado con q = |t|·√2, que controla el error por familia.
+    """
+    d = df[[y, group]].dropna()
+    g = d.groupby(group)[y]
+    mean, var, cnt = g.mean(), g.var(ddof=1), g.count()
+    k = len(mean)
+    rows = []
+    names = list(mean.index)
+    for i in range(k):
+        for j in range(i + 1, k):
+            a, b = names[i], names[j]
+            vi, vj = var[a] / cnt[a], var[b] / cnt[b]
+            se = np.sqrt(vi + vj)
+            dfw = (vi + vj) ** 2 / (vi**2 / (cnt[a] - 1) + vj**2 / (cnt[b] - 1))
+            diff = mean[a] - mean[b]
+            q = abs(diff) / se * np.sqrt(2)
+            p = stats.studentized_range.sf(q, k, dfw)
+            q_crit = stats.studentized_range.ppf(1 - alpha, k, dfw)
+            half = q_crit / np.sqrt(2) * se
+            rows.append({"grupo_a": a, "grupo_b": b, "diferencia": diff,
+                         "ic_inf": diff - half, "ic_sup": diff + half, "gl": dfw, "p_ajustado": min(p, 1.0)})
+    out = pd.DataFrame(rows)
+    out["significativo"] = out["p_ajustado"] < alpha
+    return out
 
 
 def chi2_independence(x: pd.Series, y: pd.Series) -> dict:

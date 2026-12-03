@@ -301,4 +301,10 @@ En adultos de 50+ sin diabetes diagnosticada, ¿cuánto cambia la HbA1c si una p
   - *Entorno:* instalar `econml` bajó scipy de 1.17.1 a 1.15.3. Se verificó con `pip check` y la suite completa de tests antes de fijar la versión en `requirements.txt`.
   - *Prueba determinística:* DAG simulado con efecto total conocido (−0,14 = directo −0,10 + indirecto −0,04): la regresión backdoor y el IPW lo recuperan; el estimador ingenuo está sesgado; ajustar por el mediador devuelve solo el efecto directo; ajustar por el colisionador sesga; la descomposición de mediación es aditiva; con U en el grafo no hay conjunto backdoor.
 
+- **Sesión IA-10 · 2026-12-03** · Informe técnico en PDF.
+  - *Pedido:* un informe de todo el desarrollo, con estructura de paper y fundamentado en la teoría de la materia, siguiendo un informe de ejemplo de otra materia.
+  - *Producido:* `informe/informe.html` (24 páginas: marco teórico, una sección por fase, discusión, conclusiones y 30 referencias), `informe/generar_pdf.py` (exporta las 16 figuras del notebook e imprime el PDF con Edge) e `informe/informe_tpi.pdf`. Las figuras del notebook pasaron a 150 dpi.
+  - *Corrección de la autora:* faltaba una introducción al caso para un lector que no sabe qué es la HbA1c. Se agregó la sección 1.1 con la definición, la diferencia con la glucosa en ayunas, los umbrales y el uso de la HbA1c como variable continua.
+  - *Verificación:* cada cifra del informe se contrastó con la salida del notebook (se corrigieron la asimetría y la curtosis de la cohorte, que venían del Sprint 0 con N = 3.231). El PDF se revisó página por página renderizado a imagen.
+
 **Criterio general de uso:** la IA propuso código, tests y redacción; cada número del notebook y de la bitácora sale de una ejecución reproducible (`Restart & Run All` + `pytest`), y cada decisión metodológica la revisa y aprueba la autora en el PR correspondiente (veredicto QA).

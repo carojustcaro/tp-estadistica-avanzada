@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Actividad física y control glucémico en adultos de 50+ años · Informe TPI</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+  @page {
+    size: A4;
+    margin: 2.2cm 2.1cm 2.3cm 2.1cm;
+    @bottom-center { content: counter(page); font-family: Georgia, serif; font-size: 9pt; color: #555; }
+  }
+  @page :first { @bottom-center { content: none; } }
+  :root { --texto: #1a1a1a; --sec: #555; --linea: #222; --suave: #e6e6e6; --acento: #1f4e8c; }
+  html { font-family: "Cambria", "Georgia", "Times New Roman", serif; font-size: 10.6pt; color: var(--texto); background: #fff; }
+  body { margin: 0; line-height: 1.45; text-align: justify; hyphens: auto; }
+  h1, h2, h3, h4 { font-family: "Cambria", "Georgia", serif; text-align: left; hyphens: none; page-break-after: avoid; break-after: avoid; }
+  h1.titulo { font-size: 19pt; line-height: 1.25; text-align: center; margin: 0.4cm 0 0.35cm; font-weight: bold; }
+  .autor { text-align: center; font-size: 11pt; margin: 0.1cm 0; }
+  .afil { text-align: center; font-size: 9.5pt; color: var(--sec); margin: 0 0 0.5cm; }
+  .resumen { margin: 0.3cm 1.1cm 0.4cm; font-size: 9.6pt; }
+  .resumen p { margin: 0.15cm 0; }
+  .kw { font-size: 9.4pt; margin: 0.2cm 1.1cm 0.4cm; }
+  h2 { font-size: 13.5pt; margin: 0.65cm 0 0.22cm; }
+  h3 { font-size: 11.3pt; margin: 0.45cm 0 0.16cm; }
+  h4 { font-size: 10.6pt; margin: 0.3cm 0 0.1cm; font-style: italic; font-weight: normal; }
+  p { margin: 0.12cm 0 0.2cm; text-indent: 0; }
+  ul, ol { margin: 0.1cm 0 0.25cm 0.2cm; padding-left: 0.7cm; }
+  li { margin: 0.06cm 0; }
+  strong.lead { font-weight: bold; }
+  table { border-collapse: collapse; margin: 0.25cm auto 0.35cm; font-size: 9.1pt; line-height: 1.3; page-break-inside: avoid; break-inside: avoid; }
+  caption { caption-side: top; font-size: 9.1pt; text-align: left; margin-bottom: 0.12cm; color: var(--texto); }
+  caption b { font-weight: bold; }
+  thead th { border-top: 1.2px solid var(--linea); border-bottom: 0.7px solid var(--linea); padding: 3px 7px; text-align: left; font-weight: bold; }
+  tbody td { padding: 2.4px 7px; vertical-align: top; text-align: left; }
+  tbody tr:last-child td { border-bottom: 1.2px solid var(--linea); }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.sep td { border-top: 0.5px solid #999; }
+  tr.dest td { font-weight: bold; }
+  figure { margin: 0.3cm 0 0.4cm; text-align: center; page-break-inside: avoid; break-inside: avoid; }
+  figure img { max-width: 100%; }
+  figcaption { font-size: 9.1pt; text-align: justify; margin-top: 0.1cm; color: var(--texto); }
+  figcaption b { font-weight: bold; }
+  .w100 img { width: 100%; } .w90 img { width: 90%; } .w80 img { width: 80%; } .w70 img { width: 70%; } .w60 img { width: 60%; } .w50 img { width: 50%; }
+  .par { display: flex; gap: 0.4cm; align-items: flex-start; } .par > figure { flex: 1; margin: 0.2cm 0; }
+  .caja { border: 0.8px solid #999; padding: 0.18cm 0.35cm; margin: 0.25cm 0 0.35cm; font-size: 9.8pt; background: #fafafa; page-break-inside: avoid; break-inside: avoid; }
+  .caja p { margin: 0.08cm 0; }
+  .salto { page-break-before: always; break-before: page; }
+  .ref p { padding-left: 0.6cm; text-indent: -0.6cm; margin: 0.06cm 0; font-size: 9.2pt; text-align: left; }
+  .katex { font-size: 1.02em; }
+  .katex-display { margin: 0.18cm 0; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; }
+  .eq { display: flex; align-items: center; } .eq > div:first-child { flex: 1; } .eq .num { width: 1cm; text-align: right; }
+  .nota { font-size: 8.8pt; color: var(--sec); }
+</style>
+</head>
+<body>
+
+<h1 class="titulo">¿Cumplir la recomendación de actividad física reduce la HbA1c?<br>
+Predicción e inferencia causal en adultos de 50 años o más sin diagnóstico de diabetes (NHANES 2017–2020)</h1>
+<p class="autor">Carolina Uesato</p>
+<p class="afil">Licenciatura en Ciencia de Datos · Estadística Aplicada y Modelos de Regresión (EAyMR 2026) · Prof. Ivan Gonzalo Vilaboa · Pontificia Universidad Católica Argentina</p>
+
+<div class="resumen">
+<p><b>Resumen.</b> La prediabetes es una condición silenciosa y la actividad física es una de las pocas palancas modificables y baratas para prevenirla. Este trabajo estudia a 3.228 adultos de 50 años o más de la encuesta nacional NHANES 2017–marzo 2020 (Estados Unidos), examinados en el centro móvil, sin diabetes diagnosticada ni tratamiento hipoglucemiante, y responde dos preguntas distintas con la secuencia de herramientas de la materia. La pregunta predictiva, quién tiene prediabetes o más (HbA1c ≥ 5,7%), se aborda con un torneo de cuatro familias de modelos con validación cruzada estratificada: gana una regresión logística con penalización Lasso (AUC-ROC en Test 0,656; error de calibración 0,04), por delante de Random Forest, Naive Bayes y un árbol CART podado. La pregunta causal, cuánto cambiaría la HbA1c si una persona pasara a cumplir ≥ 150 minutos semanales de actividad moderada a vigorosa, se aborda con un grafo acíclico dirigido, el criterio backdoor en DoWhy y Double Machine Learning en EconML. Los activos tienen 0,053 puntos menos de HbA1c en bruto (IC 95% [−0,095; −0,010]), pero al ajustar por los confusores el efecto cae a −0,011 [−0,055; 0,032] por regresión y a −0,010 por ponderación por propensión inversa: cerca del 80% de la diferencia cruda era confusión. El resultado supera tres pruebas de refutación, es estable ante un confusor no observado simulado y ante las decisiones alternativas de preprocesamiento, y no muestra heterogeneidad significativa por edad, sexo o ingreso. La variable más útil para predecir (la etnia) no es una palanca, y la que se quería evaluar como palanca (la actividad) no predice ni muestra efecto causal relevante: el contraste entre ambas lecturas es la conclusión central del trabajo.</p>
+</div>
+<p class="kw"><b>Palabras clave:</b> NHANES · HbA1c · actividad física · ANOVA de Welch · Gauss-Markov · validación cruzada · calibración · DAG · criterio backdoor · Double Machine Learning.</p>
+
+<h2>1. Introducción</h2>
+
+<h3>1.1. Contexto del caso: qué mide la HbA1c</h3>
+<p>La <b>HbA1c</b> (hemoglobina glicosilada o hemoglobina A1c) es un análisis de sangre que mide qué porcentaje de la hemoglobina, la proteína de los glóbulos rojos que transporta oxígeno, tiene glucosa adherida. Cuanto más glucosa circula en la sangre, más se une a la hemoglobina, y como los glóbulos rojos viven alrededor de tres meses, la HbA1c refleja el <b>nivel promedio de glucosa de los últimos dos o tres meses</b>. En eso se diferencia de la glucosa en ayunas, que mide la glucosa en un único momento: la HbA1c integra un período más largo y no requiere ayuno. Para traducirla a una escala más intuitiva, Nathan et al. (2008) estimaron la relación $\text{glucosa media (mg/dL)} \approx 28{,}7 \cdot \text{HbA1c} - 46{,}7$.</p>
+<table>
+<caption><b>Tabla 1:</b> Interpretación habitual de la HbA1c (American Diabetes Association, 2024).</caption>
+<thead><tr><th>HbA1c</th><th>Interpretación</th></tr></thead>
+<tbody>
+<tr><td>Menor a 5,7%</td><td>Por debajo del umbral de prediabetes</td></tr>
+<tr><td>5,7% a 6,4%</td><td>Rango de prediabetes</td></tr>
+<tr><td>6,5% o más</td><td>Rango compatible con diabetes</td></tr>
+</tbody></table>
+<p>Estos umbrales sirven para clasificar, no para diagnosticar: el diagnóstico clínico requiere confirmación. La medición tampoco es perfecta, porque las condiciones que alteran los glóbulos rojos o la hemoglobina (anemias, hemoglobinopatías) pueden hacer que no refleje fielmente la glucosa promedio. En este trabajo la HbA1c se usa como <b>indicador del promedio reciente de glucosa</b> y se analiza en su escala continua, que conserva más información que la clasificación y permite usar regresión; la versión binaria (≥ 5,7%) se reserva para el problema de clasificación. La prediabetes es silenciosa: la mayoría de quienes la tienen no lo sabe, y la proporción crece con la edad.</p>
+
+<h3>1.2. Una palanca barata</h3>
+<p>La Organización Mundial de la Salud recomienda al menos 150 minutos semanales de actividad física moderada, o un equivalente en actividad vigorosa, para adultos y adultos mayores (Bull et al., 2020). Los ensayos de intervención en estilo de vida, que combinan dieta, ejercicio y pérdida de peso, redujeron la incidencia de diabetes en personas con prediabetes (Knowler et al., 2002). La pregunta que motiva este trabajo es más acotada y la que se haría una política de salud pública: en adultos mayores <i>sin</i> diagnóstico, ¿cumplir la recomendación de actividad física, por sí sola, se traduce en una HbA1c más baja?</p>
+
+<h3>1.3. Dos preguntas, dos lógicas</h3>
+<p>El enunciado del trabajo pide distinguir entre la predicción observacional, $P(Y \mid X)$, y la intervención, $P(Y \mid do(T=t))$ (Pearl et al., 2016). Este informe responde una pregunta de cada tipo con los mismos datos:</p>
+<ul>
+<li><b>Predictiva:</b> ¿quién tiene prediabetes o diabetes no diagnosticada? Sirve para <i>detectar</i>: priorizar a quién hacerle una HbA1c.</li>
+<li><b>Causal:</b> si una persona de 50+ años sin diagnóstico pasara a cumplir ≥ 150 min/semana de actividad moderada a vigorosa, ¿cuánto cambiaría su HbA1c? Sirve para <i>decidir</i>: si conviene invertir en promover actividad física con ese fin.</li>
+</ul>
+
+<h3>1.4. Objetivos</h3>
+<p>El objetivo general es construir, de punta a punta y de forma reproducible, una solución analítica que articule inferencia clásica, aprendizaje automático e inferencia causal sobre un problema de salud real. Los objetivos específicos siguen las fases del enunciado:</p>
+<p><b>O1.</b> Caracterizar los datos y sus fricciones (faltantes, colas pesadas, desbalance entre grupos) con contrastes de hipótesis y ANOVA con verificación de supuestos (Fase 1).<br>
+<b>O2.</b> Ajustar un modelo lineal de referencia, auditar los supuestos de Gauss-Markov, la influencia y la multicolinealidad, y reducir la dimensión con PCA sin fuga de datos (Fase 2).<br>
+<b>O3.</b> Comparar cuatro familias de clasificadores con validación cruzada, calibración e importancia de variables (Fase 3).<br>
+<b>O4.</b> Formular un DAG, identificar el efecto por el criterio backdoor, estimarlo con DoWhy y EconML y someterlo a refutación (Fase 4).<br>
+<b>O5.</b> Sostener el trabajo con prácticas de ingeniería: repositorio modular, pruebas automáticas, bitácora de decisiones y trazabilidad del uso de IA (Fase 5).</p>
+
+<h2>2. Marco teórico</h2>
+
+<h3>2.1. Inferencia clásica con muestras grandes</h3>
+<p>Un contraste de hipótesis compara una hipótesis nula $H_0$ con una alternativa $H_1$ fijando a priori la probabilidad de error de tipo I, $\alpha$ (Walpole et al., 2012). Para comparar las medias de dos grupos independientes, el test $t$ de Student supone normalidad y varianzas iguales; la variante de <b>Welch</b> (1947) no supone varianzas iguales y usa los grados de libertad de Welch-Satterthwaite:</p>
+<div class="eq"><div>$$t = \frac{\bar{y}_1 - \bar{y}_2}{\sqrt{s_1^2/n_1 + s_2^2/n_2}}, \qquad \nu^* = \frac{\left(s_1^2/n_1 + s_2^2/n_2\right)^2}{\frac{(s_1^2/n_1)^2}{n_1-1} + \frac{(s_2^2/n_2)^2}{n_2-1}}$$</div><div class="num">(1)</div></div>
+<p>Con muestras grandes, el supuesto relevante no es que los datos sean normales sino que lo sea la media muestral, lo que garantiza el Teorema Central del Límite. Por eso, con $N \geq 1.500$, las pruebas formales de normalidad (Shapiro-Wilk) rechazan ante desvíos irrelevantes y la normalidad se evalúa por la forma (asimetría en $[-1, 1]$, curtosis, gráfico Q-Q). La homogeneidad de varianzas se evalúa con el test de Levene centrado en la mediana (Brown y Forsythe, 1974), robusto a colas pesadas. Cuando la normalidad es dudosa se agrega un contraste basado en rangos (Mann-Whitney U, Kruskal-Wallis). La significancia estadística no implica relevancia práctica: con $N$ grande, por eso se reportan siempre el intervalo de confianza de la diferencia y un tamaño de efecto (d de Cohen, $\eta^2$, $\omega^2$).</p>
+<p>El <b>ANOVA de un factor</b> contrasta $H_0: \mu_1 = \dots = \mu_k$ descomponiendo la variabilidad total en entre-grupos y dentro-de-grupos (Montgomery, 2019). Si las varianzas difieren, el ANOVA de Welch mantiene el tamaño del test. Si se rechaza $H_0$, las comparaciones múltiples deben controlar la tasa de error por familia: con $m$ pares, la probabilidad de al menos un falso positivo sin corrección es $1-(1-\alpha)^m$. Tukey HSD supone varianzas iguales; Games y Howell (1976) lo extienden a varianzas y tamaños distintos.</p>
+
+<h3>2.2. Datos faltantes</h3>
+<p>Rubin (1976) clasifica los mecanismos de pérdida en <b>MCAR</b> (la probabilidad de faltar no depende de nada), <b>MAR</b> (depende solo de variables observadas) y <b>MNAR</b> (depende del propio valor no observado). El análisis de casos completos es insesgado solo bajo MCAR; la imputación condicionada a las variables que predicen el faltante corrige el sesgo bajo MAR; MNAR no es testeable con los datos observados y se aborda con argumentos del dominio y análisis de sensibilidad. El test de Little (1988) contrasta MCAR comparando las medias de cada patrón de faltantes con las estimaciones de máxima verosimilitud obtenidas por el algoritmo EM.</p>
+
+<h3>2.3. El modelo lineal y sus supuestos</h3>
+<p>El modelo de regresión lineal múltiple $Y = \beta_0 + \beta_1 X_1 + \dots + \beta_p X_p + \varepsilon$ se estima por mínimos cuadrados ordinarios (MCO). Bajo los supuestos de Gauss-Markov (linealidad, exogeneidad, homocedasticidad y ausencia de autocorrelación) el estimador MCO es el de menor varianza entre los lineales insesgados; la normalidad de los errores se agrega para la inferencia exacta en muestras chicas (Szretter Noste, 2017; James et al., 2023). La heterocedasticidad se contrasta con Breusch y Pagan (1979) y White (1980); cuando se viola, los coeficientes siguen siendo insesgados pero los errores estándar clásicos son incorrectos, y se usan errores robustos (HC3; MacKinnon y White, 1985). La normalidad de los residuos se contrasta con Jarque y Bera (1980). Las observaciones atípicas se descomponen en <i>outliers</i> de respuesta (residuo estudentizado externamente $|r_i| > 3$), puntos de alto <i>leverage</i> ($h_{ii} > 2(p+1)/n$) y puntos influyentes según la distancia de Cook (1977):</p>
+<div class="eq"><div>$$D_i = \frac{e_i^2}{(p+1)\,\mathrm{MSE}}\cdot\frac{h_{ii}}{(1-h_{ii})^2}$$</div><div class="num">(2)</div></div>
+<p>La multicolinealidad se mide con el factor de inflación de varianza $\mathrm{VIF}_j = 1/(1-R_j^2)$, con umbrales de alerta 5 y 10. El <b>análisis de componentes principales</b> (PCA) busca direcciones ortogonales de máxima varianza a partir de la descomposición espectral de la matriz de correlaciones (Han et al., 2012); la cantidad de componentes se elige por la regla del codo o por el criterio de Kaiser ($\lambda_k > 1$). Para evitar fuga de datos, la estandarización y la descomposición se ajustan solo con el conjunto de entrenamiento.</p>
+
+<h3>2.4. Aprendizaje supervisado: el compromiso sesgo-varianza</h3>
+<p>El error esperado de un predictor se descompone en sesgo, varianza y ruido irreducible (James et al., 2023). Los modelos flexibles reducen el sesgo a costa de la varianza; la <b>validación cruzada</b> en $K$ pliegues estima el error de generalización para elegir hiperparámetros sin tocar el conjunto de prueba, y la versión estratificada conserva la proporción de clases en cada pliegue (Müller y Guido, 2016). Las cuatro familias del torneo representan compromisos distintos:</p>
+<ul>
+<li><b>Regresión logística regularizada:</b> modela el log-odds como lineal y penaliza los coeficientes con $\ell_1$ (Lasso, que puede llevarlos a cero), $\ell_2$ (Ridge) o una combinación (ElasticNet). Los coeficientes exponenciados son odds ratios.</li>
+<li><b>Naive Bayes:</b> aplica el teorema de Bayes suponiendo independencia condicional de las variables dada la clase, $P(\mathbf{x}\mid Y)=\prod_j P(x_j\mid Y)$. Suele ordenar bien los casos, pero cuando las variables están correlacionadas multiplica evidencia redundante y produce probabilidades extremas (Han et al., 2012).</li>
+<li><b>Árbol CART:</b> particiona el espacio de forma recursiva minimizando la impureza (Breiman et al., 1984). Sin restricciones memoriza el entrenamiento; la poda por costo-complejidad minimiza $R_\alpha(T) = R(T) + \alpha|T|$ y el $\alpha$ óptimo se elige por validación cruzada.</li>
+<li><b>Random Forest:</b> promedia árboles entrenados sobre muestras bootstrap con un subconjunto aleatorio de variables en cada corte, lo que reduce la varianza (Breiman, 2001). Los casos fuera de la muestra bootstrap (<i>out-of-bag</i>) dan una estimación de generalización sin costo adicional.</li>
+</ul>
+<p>Para usar las probabilidades como riesgos, el modelo debe estar <b>calibrado</b>: entre los casos con probabilidad predicha 0,7, cerca del 70% debe ser positivo. Se evalúa con diagramas de confiabilidad y con el error de calibración esperado (ECE). La importancia de variables por reducción media de impureza (MDI) está sesgada a favor de las variables continuas con muchos puntos de corte posibles (Strobl et al., 2007); la importancia por permutación evaluada en el conjunto de prueba evita ese sesgo.</p>
+
+<h3>2.5. Inferencia causal</h3>
+<p><b>Resultados potenciales y estimando.</b> Para cada persona existen dos resultados potenciales, $Y(1)$ si es activa e $Y(0)$ si no lo es, y solo se observa uno. El efecto causal promedio es $\mathrm{ATE} = E[Y(1) - Y(0)]$ y el efecto condicional es $\tau(x) = E[Y(1)-Y(0)\mid X=x]$ (CATE). Con datos observacionales, identificarlo exige tres supuestos: intercambiabilidad condicional (dado $Z$, no queda confusión), positividad ($0 < P(T=1\mid Z) < 1$) y consistencia (el tratamiento está bien definido) (Hernán y Robins, 2020).</p>
+<p><b>DAG y criterio backdoor.</b> Un grafo acíclico dirigido codifica los supuestos causales del dominio (Pearl et al., 2016; Ness, 2025). Un conjunto $Z$ satisface el criterio backdoor respecto de $(T, Y)$ si ningún nodo de $Z$ es descendiente de $T$ y $Z$ bloquea todos los caminos entre $T$ e $Y$ que entran a $T$ por una flecha. Entonces el efecto se identifica por la fórmula de ajuste:</p>
+<div class="eq"><div>$$P(Y \mid do(T=t)) = \sum_{z} P(Y \mid T=t, Z=z)\,P(Z=z)$$</div><div class="num">(3)</div></div>
+<p>Dos errores clásicos quedan excluidos por esta regla. Ajustar por un <b>mediador</b> ($T \to M \to Y$) bloquea parte del efecto y estima solo el efecto directo. Ajustar por un <b>colisionador</b> ($T \to C \leftarrow Y$) abre un camino que estaba cerrado e induce una asociación espuria (sesgo de Berkson).</p>
+<p><b>Estimación.</b> La regresión backdoor modela $E[Y\mid T,Z]$. La ponderación por propensión inversa (IPW) modela en cambio el puntaje de propensión $e(Z) = P(T=1\mid Z)$ (Rosenbaum y Rubin, 1983) y pondera cada caso por $1/e(Z)$ o $1/(1-e(Z))$, creando una pseudo-población en la que $T$ es independiente de $Z$; aquí se usa el estimador normalizado de Hájek. <b>Double Machine Learning</b> (Chernozhukov et al., 2018) predice $Y$ y $T$ a partir de $Z$ con modelos flexibles, con <i>cross-fitting</i>, y estima el efecto sobre los residuos ortogonalizados $\tilde Y = Y - \hat m(Z)$ y $\tilde T = T - \hat e(Z)$; la ortogonalización hace que los errores de los modelos auxiliares afecten al efecto solo en segundo orden. El bosque causal (Wager y Athey, 2018) estima $\tau(x)$ sin forma funcional. DoWhy organiza el flujo en cuatro pasos (modelar, identificar, estimar, refutar) y EconML implementa los estimadores de Causal ML (Molak, 2023).</p>
+<p><b>Refutación.</b> Una estimación válida no debería cambiar al agregar un confusor de ruido, debería anularse al reemplazar el tratamiento por una permutación (placebo) y debería mantenerse en submuestras. Estas pruebas detectan fragilidad, pero no un confusor real omitido; para eso se simula un confusor no observado de fuerza creciente.</p>
+
+<h2>3. Datos y metodología</h2>
+
+<h3>3.1. Fuente: NHANES 2017–marzo 2020</h3>
+<p>La <i>National Health and Nutrition Examination Survey</i> (NHANES) es una encuesta nacional de los Centros para el Control y la Prevención de Enfermedades (CDC) de Estados Unidos que combina entrevistas con un examen físico y análisis de laboratorio en centros móviles (CDC, 2021). Se usó el ciclo 2017–marzo 2020 prepandemia, que reúne casi cuatro años de trabajo de campo. Se descargaron 15 archivos en formato SAS XPORT (demografía, antropometría, presión arterial, HbA1c, lípidos, proteína C reactiva, actividad física, sueño, tabaquismo, alcohol, diagnósticos de diabetes e hipertensión, condiciones médicas y cobertura de salud) y se unieron por el identificador de participante. El archivo de limitación funcional no se publicó para este ciclo; como indicador de salud previa se usaron la artritis y la enfermedad cardiovascular.</p>
+<p>El conjunto cumple los requisitos del enunciado y no es un <i>toy dataset</i>: tiene más de 1.500 observaciones, más de 10 variables explicativas continuas, discretas y categóricas, y las fricciones del dato real (faltantes no aleatorios, colas pesadas, multicolinealidad estructural y confusión socioeconómica).</p>
+
+<h3>3.2. Cohorte analítica</h3>
+<p>Los criterios de inclusión se fijaron antes de mirar el resultado (Tabla 2). El recorte central es excluir a quienes tienen diabetes diagnosticada o toman medicación hipoglucemiante. Cumple dos funciones causales: evita condicionar en la medicación (que baja la HbA1c y depende de ella) y atenúa la causalidad inversa más obvia (quien recibe un diagnóstico cambia sus hábitos <i>por</i> el diagnóstico). El resultado pasa a ser la glucemia que la persona no conoce, y que por lo tanto no pudo modificar su conducta.</p>
+<table>
+<caption><b>Tabla 2:</b> Flujo de selección de la cohorte.</caption>
+<thead><tr><th>Paso</th><th class="n">N</th></tr></thead>
+<tbody>
+<tr><td>Participantes del ciclo (archivo demográfico)</td><td class="n">15.560</td></tr>
+<tr><td>Edad ≥ 50 años</td><td class="n">4.987</td></tr>
+<tr><td>Examinados en el centro móvil</td><td class="n">4.593</td></tr>
+<tr><td>Sin diabetes diagnosticada</td><td class="n">3.470</td></tr>
+<tr><td>Sin insulina ni hipoglucemiantes orales</td><td class="n">3.388</td></tr>
+<tr><td>HbA1c disponible</td><td class="n">3.231</td></tr>
+<tr class="dest"><td>HbA1c plausible (≥ 4%) — cohorte final</td><td class="n">3.228</td></tr>
+<tr><td>Con tratamiento y confusores de baja pérdida (&lt; 1%) — muestra analítica</td><td class="n">3.174</td></tr>
+</tbody></table>
+
+<h3>3.3. Contrato de datos y operacionalización</h3>
+<p>El tratamiento se construye con los cinco dominios del cuestionario de actividad física (trabajo vigoroso y moderado, transporte, recreación vigorosa y moderada) como minutos semanales de actividad moderada a vigorosa (MVPA) equivalente, contando la vigorosa doble, según la guía de la OMS (Bull et al., 2020). Los códigos "no sabe" y "no responde" se recodifican como faltantes. Cada variable tiene un rol causal declarado desde el inicio (Tabla 3).</p>
+<table>
+<caption><b>Tabla 3:</b> Contrato de datos: roles causales y variables.</caption>
+<thead><tr><th>Rol</th><th>Variables</th><th>Uso</th></tr></thead>
+<tbody>
+<tr><td><b>Y</b> resultado</td><td><code>hba1c</code> (%); <code>prediabetes_plus</code> = 1{HbA1c ≥ 5,7}</td><td>Continua en las Fases 2 y 4; binaria en el torneo</td></tr>
+<tr><td><b>T</b> tratamiento</td><td><code>activo</code> = 1{MVPA ≥ 150 min/sem}; <code>mvpa_min</code></td><td>Binario (ATE) y continuo (dosis-respuesta)</td></tr>
+<tr><td><b>Z</b> confusores</td><td>Edad, sexo, etnia (6), educación (5), índice ingreso/pobreza (PIR), estado civil, nacido en EE.UU., tabaquismo, alcohol, seguro de salud, ECV previa, artritis, cáncer</td><td>Conjunto de ajuste backdoor</td></tr>
+<tr><td><b>M</b> mediadores</td><td>Cintura, IMC, peso</td><td>No se ajustan para el efecto total</td></tr>
+<tr><td><b>C</b> colisionadores</td><td>Diagnóstico previo de prediabetes; análisis de glucosa en los últimos 3 años</td><td>Nunca se condiciona en ellos</td></tr>
+</tbody></table>
+<p>En la cohorte, el 56% de las personas es activa, la mediana de actividad es de 210 min/semana y el 30% reporta cero minutos. La HbA1c tiene media 5,71% y desvío 0,59, con una cola derecha muy pesada (asimetría 4,9; curtosis en exceso 51): son los casos de diabetes no diagnosticada (5,2% de la cohorte tiene HbA1c ≥ 6,5%). La mitad de la cohorte (50,1%; 49,9% en la muestra analítica) tiene prediabetes o más, lo que da clases balanceadas para la clasificación.</p>
+
+<h3>3.4. Diseño del análisis y reproducibilidad</h3>
+<p>El análisis respeta tres reglas. (i) <b>Partición única:</b> antes de ajustar cualquier cosa, la muestra analítica se divide en Train (80%, 2.539 casos) y Test (20%, 635), estratificando por el resultado binario con semilla fija; los diagnósticos de las Fases 2 y 3 se hacen solo en Train y Test se usa una sola vez. (ii) <b>Sin fuga de datos:</b> toda imputación, escalado, PCA y modelo vive dentro de un <code>Pipeline</code> de scikit-learn, así que en cada pliegue de la validación cruzada se ajusta solo con ese pliegue. (iii) <b>Separación de preguntas:</b> la estimación causal usa la muestra analítica completa, porque no hay un desempeño predictivo que proteger y la partición solo reduciría la precisión.</p>
+<p>El código se organiza en módulos con funciones testeables (<code>src/</code>), y el notebook maestro solo orquesta y narra. Un <i>Quality Gate</i> en GitHub Actions ejecuta el linter (<code>ruff</code>) y 54 pruebas automáticas (<code>pytest</code>) en cada <i>pull request</i>. Entre ellas hay pruebas de contrato sobre la cohorte real, pruebas anti-fuga y pruebas de los métodos estadísticos y causales sobre datos simulados con mecanismo conocido. Todos los números de este informe salen de la ejecución completa del notebook.</p>
+
+<h2>4. Fase 1: inferencia estadística clásica</h2>
+
+<h3>4.1. Auditoría de datos faltantes</h3>
+<p>Los faltantes se concentran en el índice de ingreso/pobreza (14,2%), la presión arterial (9,4%), el consumo de alcohol (5,6%) y la cintura (5,3%); el resto de las variables tiene menos de 5% (Figura 1). El 71% de la cohorte no tiene ningún faltante en las variables clave. Los patrones revelan causas operativas: la proteína C reactiva, el HDL y el colesterol total faltan juntos (una misma muestra de sangre no procesada), mientras que el ingreso falta aislado (no respuesta a una pregunta).</p>
+<figure class="w70"><img src="figuras/f1_faltantes.png" alt="Porcentaje de faltantes por variable">
+<figcaption><b>Figura 1:</b> Porcentaje de la cohorte con dato faltante en las 12 variables más afectadas.</figcaption></figure>
+<p>El test de Little sobre 11 variables numéricas rechaza MCAR ($\chi^2 = 589{,}7$; $gl = 338$; $p \approx 6 \times 10^{-16}$; 42 patrones). Con 3.228 casos el test tiene potencia para detectar desvíos pequeños, y el rechazo no indica qué explica el faltante. Por eso se ajustó una regresión logística del indicador de faltante sobre variables observadas (Tabla 4).</p>
+<table>
+<caption><b>Tabla 4:</b> Mecanismo de pérdida por variable y estrategia adoptada. OR: odds ratio del indicador de faltante.</caption>
+<thead><tr><th>Variable</th><th class="n">%</th><th>Evidencia</th><th>Mecanismo</th><th>Estrategia</th></tr></thead>
+<tbody>
+<tr><td>Ingreso (PIR)</td><td class="n">14,2</td><td>Falta más con menor educación (OR 0,47–0,66) y en nacidos fuera de EE.UU. (OR 0,69); la HbA1c no difiere (p = 0,16)</td><td>MAR, MNAR plausible</td><td>Imputación iterativa + indicador de faltante</td></tr>
+<tr><td>Presión arterial</td><td class="n">9,4</td><td>Mujeres (OR 1,49), edad (OR 1,03/año), menor educación, inactivos (OR 0,74)</td><td>MAR</td><td>Mediana dentro del Pipeline (no es confusor)</td></tr>
+<tr><td>Alcohol</td><td class="n">5,6</td><td>Etnia, educación y edad (test de razón de verosimilitud $p \approx 5\times10^{-22}$)</td><td>MAR</td><td>Categoría explícita "No informado"</td></tr>
+<tr><td>PCR, HDL, colesterol</td><td class="n">2,5–3,3</td><td>Faltan en bloque</td><td>MCAR plausible</td><td>Mediana dentro del Pipeline</td></tr>
+<tr><td>Cintura, IMC, peso</td><td class="n">1,4–5,3</td><td>Medición no realizable</td><td>MAR</td><td>Mediadores: fuera del ajuste causal</td></tr>
+<tr><td>T y confusores &lt; 1%</td><td class="n">≤ 0,8</td><td>—</td><td>—</td><td>Exclusión (casos completos)</td></tr>
+</tbody></table>
+<p>La no respuesta sobre el ingreso es el caso delicado: además de depender de variables observadas, es plausible que dependa del propio ingreso. El indicador <code>pir_faltante</code> permite que el modelo use la información que contiene el hecho de no responder, en lugar de suponer que la imputación la recupera por completo, y la sección 7.7 verifica que la conclusión causal no cambia con casos completos. Se descartó imputar con la media sobre toda la base: subestima la varianza, rompe las correlaciones que definen el mecanismo MAR y, si se ajusta antes de la partición, filtra información de Test a Train.</p>
+
+<h3>4.2. Valores extremos de HbA1c</h3>
+<p>Tres casos tienen HbA1c menor a 4% (mínimo 2,8%, equivalente a una glucosa media estimada de unos 34 mg/dL, incompatible con una persona ambulatoria sin tratamiento). Se interpretan como error de medición (hemoglobinopatía, vida eritrocitaria acortada o error de laboratorio) y se excluyen por un criterio fisiológico fijado antes de mirar su efecto; la cohorte de 3.231 se conserva para el análisis de sensibilidad. En el otro extremo, 11 casos tienen HbA1c ≥ 9% (máximo 14,3%, ~363 mg/dL). El caso extremo corresponde a un hombre de 62 años sin seguro de salud y sin análisis de glucosa en los últimos tres años: es diabetes real no diagnosticada, justamente la población de interés, y se conserva.</p>
+
+<h3>4.3. Contrastes de hipótesis</h3>
+<p>Se fijó $\alpha = 0{,}05$ para cada contraste y se informa además si el resultado sobrevive a Bonferroni ($\alpha/2 = 0{,}025$).</p>
+<p><b>H1: ¿difiere la HbA1c media entre activos e inactivos?</b> Ambos grupos tienen una cola derecha muy pesada (asimetría ≈ 4,8; curtosis en exceso de 46 y 56; Figura 2). Con más de 1.400 casos por grupo, la media muestral es aproximadamente normal, pero la curtosis extrema justifica un chequeo por rangos. El test de Levene (Brown-Forsythe) rechaza la igualdad de varianzas ($W = 10{,}2$; $p = 0{,}0014$; desvíos 0,53 y 0,66), por lo que se usa la variante de Welch.</p>
+<figure class="w80"><img src="figuras/f1_qq_hba1c.png" alt="Q-Q plot de HbA1c por grupo">
+<figcaption><b>Figura 2:</b> Gráfico Q-Q de la HbA1c en activos e inactivos. Fuera de la cola derecha (diabetes no diagnosticada), los puntos siguen la recta normal.</figcaption></figure>
+<table>
+<caption><b>Tabla 5:</b> Contraste H1 (activos − inactivos).</caption>
+<thead><tr><th>Estadístico</th><th>Valor</th></tr></thead>
+<tbody>
+<tr><td>Diferencia de medias</td><td>−0,055 puntos de HbA1c (5,688 vs. 5,743)</td></tr>
+<tr><td>IC 95% (Welch)</td><td>[−0,097; −0,013]</td></tr>
+<tr><td>$t$ de Welch ($\nu^*$)</td><td>−2,54 (2.657); p = 0,011</td></tr>
+<tr><td>Mann-Whitney U</td><td>p = 0,015; correlación biserial de rangos −0,05</td></tr>
+<tr><td>d de Cohen</td><td>−0,093</td></tr>
+<tr><td>d mínimo detectable (potencia 80%)</td><td>0,100</td></tr>
+</tbody></table>
+<p>Se rechaza $H_0$ y el resultado sobrevive a Bonferroni, pero el efecto es muy chico: $d \approx -0{,}09$, por debajo del umbral convencional de efecto pequeño (0,2) y prácticamente igual al mínimo que el diseño puede detectar con potencia 80%. Este contraste describe una <i>asociación</i>; si refleja un efecto de la actividad es la pregunta de la Fase 4.</p>
+<p><b>H2: ¿depende la actividad física del nivel educativo?</b> El test $\chi^2$ de independencia sobre la tabla 5 × 2 (frecuencia esperada mínima 122,9) rechaza la independencia: $\chi^2 = 63{,}9$; $gl = 4$; $p \approx 4 \times 10^{-13}$; V de Cramér = 0,14. La proporción de activos sube de 41% (menos de 9.º grado) a 65% (universitario) (Figura 3), y los residuos estandarizados ajustados muestran que el rechazo viene de los extremos ($|r| > 5$). La educación se asocia con la actividad y, como se verá, con la HbA1c: es un <b>confusor</b>.</p>
+<figure class="w60"><img src="figuras/f1_activos_educacion.png" alt="Proporción de activos por educación">
+<figcaption><b>Figura 3:</b> Proporción de personas que cumplen ≥ 150 min/semana según nivel educativo. La línea punteada es el promedio (56%).</figcaption></figure>
+
+<h3>4.4. ANOVA de un factor: HbA1c según grupo étnico</h3>
+<p>La prevalencia de diabetes y los valores de HbA1c varían entre grupos étnicos por factores genéticos, socioeconómicos y de acceso a la salud, y la HbA1c puede leer distinto entre grupos con igual glucemia. Se contrastó $H_0: \mu_1 = \dots = \mu_6$ siguiendo la secuencia diagnóstica del enunciado (Tabla 6). Cuatro de los seis grupos tienen asimetría mayor a 4 y el test de Levene rechaza la homogeneidad de varianzas (desvíos de 0,38 a 0,89), por lo que la prueba principal es el ANOVA de Welch, con Kruskal-Wallis como confirmación basada en rangos.</p>
+<table>
+<caption><b>Tabla 6:</b> ANOVA de HbA1c por grupo étnico (N = 3.228; 6 grupos).</caption>
+<thead><tr><th>Prueba</th><th>Estadístico</th><th class="n">p-valor</th><th>Tamaño del efecto</th></tr></thead>
+<tbody>
+<tr><td>Levene (Brown-Forsythe)</td><td>W = 6,97</td><td class="n">1,7 × 10⁻⁶</td><td>—</td></tr>
+<tr><td>ANOVA clásico (referencia)</td><td>F = 14,43</td><td class="n">5,2 × 10⁻¹⁴</td><td>$\eta^2$ = 0,022; $\omega^2$ = 0,020</td></tr>
+<tr class="dest"><td>ANOVA de Welch (principal)</td><td>F = 17,06 (gl 5; 673)</td><td class="n">6,6 × 10⁻¹⁶</td><td>—</td></tr>
+<tr><td>Kruskal-Wallis</td><td>H = 123,9</td><td class="n">4,6 × 10⁻²⁵</td><td>$\varepsilon^2$ = 0,037</td></tr>
+</tbody></table>
+<p>Se rechaza $H_0$, con un efecto pequeño: la etnia explica alrededor del 2% de la variabilidad de la HbA1c. Con seis grupos hay 15 comparaciones y, sin corrección, la probabilidad de al menos un falso positivo sería del 54%. Tukey HSD supone varianzas iguales y Bonferroni es demasiado conservador con 15 pares; Games-Howell es la elección consistente con el diagnóstico. Resultan significativos 5 de 15 pares: el grupo blanco no hispano tiene la media más baja (5,61%) y difiere de los grupos asiático (+0,21), negro no hispano (+0,18) y otro hispano (+0,15) (Figura 4). La etnia entra al conjunto de ajuste de la Fase 4.</p>
+<figure class="w70"><img src="figuras/f1_hba1c_etnia.png" alt="HbA1c media por etnia">
+<figcaption><b>Figura 4:</b> HbA1c media e intervalo de confianza del 95% por grupo étnico. La línea punteada es la media general.</figcaption></figure>
+
+<h2>5. Fase 2: modelo lineal, supuestos y reducción de dimensión</h2>
+
+<h3>5.1. Modelo de referencia</h3>
+<p>Se estimó por MCO, en Train, el modelo $\text{HbA1c}_i = \beta_0 + \beta_1\,\text{activo}_i + \boldsymbol{\gamma}^\top \mathbf{Z}_i + \varepsilon_i$, con los confusores del contrato de datos (26 regresores tras codificar las categóricas). La cintura y el IMC no se incluyen porque son mediadores. El modelo es globalmente significativo pero explica poco ($R^2 = 0{,}052$; $R^2_{aj} = 0{,}042$), lo que es esperable: la HbA1c depende mucho de factores que no son demográficos. Resultan significativos la etnia negra no hispana (+0,19), nacer en EE.UU. (−0,12), el consumo frecuente (−0,17) y moderado (−0,08) de alcohol, la educación terciaria (−0,07) y estar viudo o divorciado (−0,05).</p>
+<div class="caja"><p><b>Hallazgo clave.</b> El coeficiente de <code>activo</code> ajustado por los confusores es −0,008 (IC 95% [−0,057; 0,040]; p = 0,73), frente a la diferencia cruda de −0,055 del contraste H1. La asociación casi desaparece al ajustar: es el primer indicio cuantitativo del sesgo de confusión que formaliza la Fase 4.</p></div>
+
+<h3>5.2. Auditoría de los supuestos de Gauss-Markov</h3>
+<div class="par">
+<figure><img src="figuras/f2_residuos.png" alt="Residuos vs ajustados y Q-Q"><figcaption><b>Figura 5:</b> Residuos frente a valores ajustados (izquierda) y Q-Q de residuos (derecha) del modelo de referencia en Train.</figcaption></figure>
+</div>
+<table>
+<caption><b>Tabla 7:</b> Diagnóstico de supuestos del modelo de referencia (Train, n = 2.539).</caption>
+<thead><tr><th>Supuesto</th><th>Prueba</th><th>Resultado</th><th>Decisión</th></tr></thead>
+<tbody>
+<tr><td>Homocedasticidad</td><td>Breusch-Pagan; White (forma especial)</td><td>p = 0,015; p &lt; 10⁻⁴</td><td>Se viola → errores robustos HC3</td></tr>
+<tr><td>Normalidad de residuos</td><td>Jarque-Bera; forma</td><td>p ≈ 0; asimetría 5,3; curtosis 59</td><td>Se viola → inferencia asintótica (n grande)</td></tr>
+<tr><td>Independencia</td><td>Durbin-Watson</td><td>1,94</td><td>No aplica: datos transversales, orden arbitrario</td></tr>
+<tr><td>Influencia</td><td>Cook</td><td>65 casos &gt; 4/n; 0 casos &gt; 0,5 (máx. 0,08)</td><td>Se conservan (casos reales) + sensibilidad</td></tr>
+<tr><td>Multicolinealidad</td><td>VIF</td><td>Confusores: máx. 2,6</td><td>Sin problema</td></tr>
+</tbody></table>
+<p>La dispersión de los residuos crece en la parte alta de los ajustados y hay una franja de residuos muy positivos: la misma cola de diabetes no diagnosticada (Figura 5). Con heterocedasticidad, MCO sigue siendo insesgado pero los errores estándar clásicos son incorrectos, por lo que se adoptan errores HC3. La normalidad de los residuos se viola con fuerza, pero con 2.539 casos la inferencia sobre los coeficientes descansa en la normalidad asintótica del estimador. El estadístico de Durbin-Watson se reporta por completitud: los datos no tienen un orden temporal ni espacial que evaluar.</p>
+
+<h3>5.3. Observaciones extremas e influyentes</h3>
+<p>Hay 25 <i>outliers</i> de respuesta ($|r_i| > 3$), 33 observaciones de alto <i>leverage</i> y 65 sobre el umbral de alerta de Cook, pero ninguna con $D_i > 0{,}5$ (Figura 6): ningún caso individual determina los coeficientes. Los más influyentes son personas con HbA1c muy alta (residuos estudentizados de 10 a 15), casos reales que se conservan. Para verificar que la conclusión no depende de ellos se re-estimó el coeficiente de la actividad con cinco especificaciones (Tabla 8).</p>
+<figure class="w80"><img src="figuras/f2_cook.png" alt="Distancia de Cook">
+<figcaption><b>Figura 6:</b> Distancia de Cook por observación en Train. La línea punteada es el umbral de alerta 4/n.</figcaption></figure>
+<table>
+<caption><b>Tabla 8:</b> Coeficiente de <code>activo</code> según la especificación (Train).</caption>
+<thead><tr><th>Especificación</th><th class="n">Coeficiente</th><th class="n">EE</th><th class="n">p</th></tr></thead>
+<tbody>
+<tr><td>MCO, errores clásicos</td><td class="n">−0,0085</td><td class="n">0,0247</td><td class="n">0,73</td></tr>
+<tr><td>MCO, errores robustos HC3</td><td class="n">−0,0085</td><td class="n">0,0248</td><td class="n">0,73</td></tr>
+<tr><td>Regresión robusta de Huber</td><td class="n">+0,0062</td><td class="n">0,0160</td><td class="n">0,70</td></tr>
+<tr><td>MCO sin Cook &gt; 4/n (n = 2.474)</td><td class="n">+0,0087</td><td class="n">0,0159</td><td class="n">0,58</td></tr>
+<tr><td>log(HbA1c), HC3 (escala log)</td><td class="n">−0,0003</td><td class="n">0,0037</td><td class="n">0,93</td></tr>
+</tbody></table>
+<p>En todas las especificaciones el coeficiente es prácticamente cero y no significativo. La transformación logarítmica reduce la asimetría de los residuos de 5,3 a 2,6 sin eliminarla, y no justifica perder la interpretación en puntos de HbA1c: se adopta MCO con errores HC3.</p>
+
+<h3>5.4. Multicolinealidad</h3>
+<p>Entre los confusores no hay multicolinealidad (VIF máximo 2,6, en nacer en EE.UU., que se solapa con las etnias hispana y asiática). La colinealidad aparece al agregar la antropometría: peso, IMC y cintura se correlacionan entre 0,84 y 0,88 y alcanzan VIF de 11,1 (peso) y 9,4 (IMC). Se conservó solo la cintura, porque el IMC es una función del peso (redundancia estructural) y la cintura mide la adiposidad central, la más ligada a la resistencia a la insulina: su VIF baja a 1,2 y el $R^2_{aj}$ casi no cambia (0,072 → 0,070). La alternativa equivalente, penalizar con Ridge, se usa en el torneo.</p>
+
+<h3>5.5. Análisis de componentes principales sin fuga de datos</h3>
+<p>Sobre 12 marcadores cardiometabólicos y de hábitos (antropometría, presión, lípidos, log PCR, log actividad, sueño, sedentarismo y edad) se ajustó en Train un pipeline de imputación por mediana, estandarización y PCA, aplicado a Test sin reajustar; una prueba automática verifica que las componentes no cambian aunque Test se altere. El criterio de Kaiser retiene 5 componentes (69% de la varianza; la quinta, con $\lambda = 1{,}001$, en el límite) y la regla del codo, 2 (Figura 7). Los criterios difieren porque, fuera del bloque de adiposidad, las variables están poco correlacionadas. Se retienen 2 componentes para interpretación y visualización (40%) y 5 si se usan como variables.</p>
+<figure class="w90"><img src="figuras/f2_pca_scree.png" alt="Scree plot y varianza acumulada">
+<figcaption><b>Figura 7:</b> Autovalores (izquierda, con el umbral de Kaiser) y varianza explicada acumulada (derecha) del PCA ajustado en Train.</figcaption></figure>
+<p>Las cargas tienen una lectura clara. <b>PC1, "adiposidad e inflamación"</b> (26%): peso, cintura e IMC (≈ 0,92), PCR (+0,49) y HDL en sentido opuesto (−0,44), el eje del síndrome metabólico. <b>PC2, "presión arterial"</b> (14%): diastólica (0,86), sistólica (0,76) y colesterol total (0,38). <b>PC3, "envejecimiento y sedentarismo"</b> (12%): edad (0,71), sueño (0,43) y actividad física en sentido opuesto (−0,57). En Test, la varianza de las tres primeras componentes (3,15; 1,54; 1,57) es similar a la de Train (3,15; 1,63; 1,40): la estructura es estable.</p>
+
+<h2>6. Fase 3: torneo predictivo y calibración</h2>
+
+<h3>6.1. Planteo</h3>
+<p>El objetivo es clasificar <code>prediabetes_plus</code> con 25 variables: confusores, tratamiento y marcadores (cintura, presión, lípidos, PCR, sueño, sedentarismo e hipertensión diagnosticada). Se excluyen por diseño la HbA1c (define el resultado), el diagnóstico previo de prediabetes y el análisis reciente de glucosa (consecuencias del resultado; ver 6.6), y el IMC y el peso (redundantes con la cintura). Cada familia se optimizó con <code>StratifiedKFold(5)</code> en Train, maximizando el AUC-ROC.</p>
+
+<h3>6.2. Las cuatro familias</h3>
+<p><b>Logística regularizada.</b> La búsqueda sobre $C \in [10^{-3}, 10]$ y la proporción $\ell_1$ eligió Lasso ($C = 0{,}1$), que lleva a cero 16 de 37 coeficientes, entre ellos el de <code>activo</code>. Los odds ratios se toman de una logística sin penalizar sobre el mismo diseño, porque la penalización sesga los coeficientes y no da errores estándar válidos (numéricas por 1 DE): etnia asiática (OR 2,73 [1,81; 4,12]) y negra no hispana (2,62 [2,07; 3,32]), cintura (1,36), edad (1,24) y PCR (1,23) aumentan la chance; HDL (0,77), alcohol frecuente (0,48) y nacer en EE.UU. (0,71) la reducen.</p>
+<p><b>Naive Bayes gaussiano.</b> Con <code>var_smoothing</code> = 0,1, alcanza un AUC de validación de 0,674. Su supuesto de independencia condicional es falso por construcción: la presión sistólica y la diastólica se correlacionan 0,59, y la cintura se correlaciona 0,35 con la PCR y −0,32 con el HDL.</p>
+<p><b>Árbol CART.</b> Sin restricciones, el árbol crece hasta 548 hojas y profundidad 23: AUC 1,00 en Train y 0,52 en Test, apenas mejor que el azar. La poda por costo-complejidad con $\alpha$ elegido por validación cruzada ($\alpha_{opt} = 0{,}0023$; 12 hojas) lleva el AUC de validación a su máximo (Figura 8). El nodo raíz separa por HDL ≤ 61,5 mg/dL; con HDL bajo predomina la prediabetes y con HDL &gt; 78,5 predomina la normoglucemia. En el segundo nivel aparecen la etnia negra no hispana y el alcohol frecuente.</p>
+<p><b>Random Forest.</b> La búsqueda aleatoria (40 combinaciones) prefiere árboles poco profundos y hojas grandes (500 árboles, profundidad 6, mínimo 20 casos por hoja, <code>log2</code> variables por corte): con una señal débil, cualquier capacidad extra se gasta en ruido. El AUC fuera de bolsa (0,685) converge a partir de unos 200 árboles y coincide con el de validación cruzada (0,686) (Figura 9).</p>
+<div class="par">
+<figure><img src="figuras/f3_poda_ccp.png" alt="Poda por ccp_alpha"><figcaption><b>Figura 8:</b> AUC de validación (± 1 DE) según $\alpha$ de poda.</figcaption></figure>
+<figure><img src="figuras/f3_oob.png" alt="Convergencia OOB"><figcaption><b>Figura 9:</b> Convergencia del AUC fuera de bolsa frente al AUC de validación cruzada.</figcaption></figure>
+</div>
+
+<h3>6.3. Evaluación final en Test</h3>
+<table>
+<caption><b>Tabla 9:</b> Resultados del torneo. Test (n = 635) evaluado una sola vez con umbral 0,5. ECE: error de calibración esperado.</caption>
+<thead><tr><th>Modelo</th><th class="n">AUC CV</th><th class="n">AUC Train</th><th class="n">AUC Test</th><th class="n">PR-AUC</th><th class="n">F1</th><th class="n">Brier</th><th class="n">ECE</th></tr></thead>
+<tbody>
+<tr class="dest"><td>Logística (Lasso)</td><td class="n">0,692</td><td class="n">0,708</td><td class="n">0,656</td><td class="n">0,619</td><td class="n">0,625</td><td class="n">0,232</td><td class="n">0,040</td></tr>
+<tr><td>Random Forest</td><td class="n">0,686</td><td class="n">0,785</td><td class="n">0,644</td><td class="n">0,612</td><td class="n">0,602</td><td class="n">0,235</td><td class="n">0,034</td></tr>
+<tr><td>Naive Bayes</td><td class="n">0,674</td><td class="n">0,691</td><td class="n">0,642</td><td class="n">0,609</td><td class="n">0,595</td><td class="n">0,249</td><td class="n">0,102</td></tr>
+<tr><td>CART podado (12 hojas)</td><td class="n">0,620</td><td class="n">0,689</td><td class="n">0,630</td><td class="n">0,597</td><td class="n">0,588</td><td class="n">0,241</td><td class="n">0,061</td></tr>
+<tr class="sep"><td>CART sin podar (548 hojas)</td><td class="n">—</td><td class="n">1,000</td><td class="n">0,524</td><td class="n">0,512</td><td class="n">0,530</td><td class="n">0,476</td><td class="n">0,476</td></tr>
+</tbody></table>
+<p>Gana la logística con Lasso: mejor AUC en validación y en Test, mejor F1 y menor Brier (Tabla 9, Figura 10). El Random Forest y Naive Bayes quedan prácticamente empatados y el CART podado último. Dos lecturas importan. Primero, el desempeño es modesto (AUC ≈ 0,66) y es un resultado legítimo: sin glucemia ni antecedentes familiares, la prediabetes es difícil de anticipar, como ya sugería la cola de diabetes no diagnosticada. Segundo, que el modelo lineal supere al ensamble indica que las relaciones son mayormente aditivas y monótonas: el Random Forest ajusta mucho mejor Train (0,785) pero no encuentra interacciones que compensen su mayor varianza.</p>
+
+<h3>6.4. Calibración</h3>
+<div class="par">
+<figure><img src="figuras/f3_roc.png" alt="Curvas ROC"><figcaption><b>Figura 10:</b> Curvas ROC en Test.</figcaption></figure>
+<figure><img src="figuras/f3_calibracion.png" alt="Diagramas de confiabilidad"><figcaption><b>Figura 11:</b> Diagramas de confiabilidad en Test.</figcaption></figure>
+</div>
+<p>La logística y el Random Forest siguen la diagonal (ECE 0,04 y 0,03): sus probabilidades pueden leerse como riesgos. Naive Bayes es el peor calibrado (ECE 0,10): predice probabilidades extremas (0,08 u 0,88) donde la frecuencia observada es 0,23 y 0,63, porque al tratar como independientes variables correlacionadas multiplica evidencia redundante y exagera la confianza (Figura 11). Ordena casos de forma razonable, pero sus probabilidades no sirven para comunicar riesgo. Como el ganador ya está bien calibrado, no hace falta recalibrarlo.</p>
+
+<h3>6.5. Importancia de variables: MDI frente a permutación</h3>
+<figure class="w100"><img src="figuras/f3_mdi_permutacion.png" alt="MDI vs permutación">
+<figcaption><b>Figura 12:</b> Importancia de las 10 variables con mayor MDI (Train) comparada con su importancia por permutación (caída del AUC en Test, 20 repeticiones).</figcaption></figure>
+<p>Las variables continuas con muchos valores distintos son las que más pierden al pasar de la MDI a la permutación: la cintura (347 valores) cae del 1.º al 6.º lugar, el log de PCR (391) del 3.º al 13.º y el colesterol total (170) del 7.º al 24.º, con importancia por permutación negativa. La etnia (6 categorías) sube del 4.º al 1.º (Figura 12). Una variable continua ofrece cientos de cortes posibles y, en cada nodo, el árbol elige el que más reduce la impureza en los datos de entrenamiento; entre tantos candidatos alguno siempre encuentra ruido que separar, y esa reducción se acumula en la MDI aunque no generalice (Strobl et al., 2007). La permutación se mide en Test, donde el ruido de Train no ayuda. La actividad física queda en el puesto 20 por permutación: conociendo las demás variables, saber si alguien es activo no mejora la predicción.</p>
+
+<h3>6.6. Un experimento de fuga de datos</h3>
+<p>Agregar el diagnóstico previo de prediabetes y el análisis reciente de glucosa sube el AUC de 0,692 a 0,712 en validación y de 0,656 a 0,672 en Test. La mejora es ilegítima: el diagnóstico existe porque una medición previa de glucosa fue alta (es un registro anterior del propio resultado), y el caso de uso, el tamizaje de personas sin diagnóstico, no dispone de esa información. Además, en el DAG de la Fase 4 ambas variables son colisionadores. Se excluyeron, y una prueba automática impide reincorporarlas.</p>
+
+<h2>7. Fase 4: inferencia causal</h2>
+
+<h3>7.1. El DAG</h3>
+<figure class="w100"><img src="figuras/f4_dag.png" alt="DAG">
+<figcaption><b>Figura 13:</b> DAG del problema. Gris: confusores observados (agrupados por bloque; en DoWhy entra cada variable). Azul: efecto directo. Verde: mediación por adiposidad. Violeta: colisionador. Punteado: confusor no observado.</figcaption></figure>
+<p>Cada flecha es un supuesto de dominio (Figura 13); la bitácora del proyecto justifica cada una. Los confusores (edad, sexo, etnia, educación, ingreso, hábitos, salud previa y acceso) influyen tanto en la actividad como en la glucemia, y la Fase 1 mostró dos de esos arcos con datos (educación → actividad; etnia → HbA1c). La actividad reduce la grasa visceral y la adiposidad central causa resistencia a la insulina: la cintura es un <b>mediador</b>, parte del efecto que una política buscaría. El diagnóstico previo de prediabetes depende de la glucemia y del contacto con el sistema de salud, mayor en personas que se cuidan: es un <b>colisionador</b>. Por último, la dieta crónica, la predisposición genética y la "conciencia de salud" pueden influir en ambas y NHANES no las mide de forma confiable: son el confusor no observado $U$, la amenaza principal a la validez.</p>
+<p>Dos arcos se descartaron de forma explícita. La causalidad inversa (glucemia → actividad) se mitiga con el recorte de la cohorte pero no se elimina: una hiperglucemia no diagnosticada puede producir cansancio. El arco cintura → actividad (la obesidad también reduce la actividad) convertiría a la cintura además en confusor; se eligió la dirección actividad → cintura porque la adiposidad es mayormente consecuencia de hábitos de largo plazo, y el supuesto queda registrado como discutible.</p>
+
+<h3>7.2. Identificación por el criterio backdoor</h3>
+<table>
+<caption><b>Tabla 10:</b> Caminos entre T e Y y efecto del ajuste por Z.</caption>
+<thead><tr><th>Camino</th><th>Tipo</th><th>¿Abierto sin ajustar?</th><th>Con ajuste por Z</th></tr></thead>
+<tbody>
+<tr><td>$T \to Y$</td><td>Causal directo</td><td>Sí</td><td>Abierto ✔</td></tr>
+<tr><td>$T \to M \to Y$</td><td>Causal indirecto</td><td>Sí</td><td>Abierto ✔ (M no se ajusta)</td></tr>
+<tr><td>$T \leftarrow Z_k \to Y$</td><td>Backdoor</td><td>Sí (sesgo)</td><td>Bloqueado ✔</td></tr>
+<tr><td>$T \to C \leftarrow Y$</td><td>Por colisionador</td><td>No</td><td>Cerrado ✔ (C no se ajusta)</td></tr>
+<tr><td>$T \leftarrow U \to Y$</td><td>Backdoor por U</td><td>Sí</td><td>No se puede bloquear ✘</td></tr>
+</tbody></table>
+<p>El mediador y el colisionador son descendientes de $T$, así que el criterio los excluye del ajuste (Tabla 10). DoWhy confirma los dos casos. Con $U$ en el grafo no encuentra ningún conjunto backdoor válido: <b>el efecto no es identificable</b> sin supuestos adicionales. Sin $U$ (supuesto de no confusión no medida, cuya violación se evalúa en 7.5) identifica como conjunto de ajuste exactamente los 26 regresores de $Z$, sin el mediador ni el colisionador. Una prueba automática reproduce ambos resultados sobre un DAG simulado.</p>
+
+<h3>7.3. Estimación del efecto promedio</h3>
+<p>Se estimó el ATE con dos estrategias que se apoyan en modelos auxiliares distintos: la regresión backdoor (modelo para $E[Y\mid T,Z]$) y la ponderación por propensión inversa (modelo para $P(T=1\mid Z)$). Si coinciden, la conclusión no depende de cuál de los dos modelos sea el correcto.</p>
+<figure class="w100"><img src="figuras/f4_propensity_balance.png" alt="Soporte común y balance">
+<figcaption><b>Figura 14:</b> Izquierda: distribución del puntaje de propensión por grupo. Derecha: diferencia de medias estandarizada de los 12 confusores más desbalanceados, antes y después de ponderar.</figcaption></figure>
+<p>La positividad se cumple: los puntajes de propensión van de 0,17 a 0,87 en ambos grupos y se superponen en todo el rango, por lo que no hace falta recortar la muestra. Antes de ponderar, 11 confusores superan una diferencia de medias estandarizada de 0,1 (sexo 0,29; edad 0,27; ingreso 0,23; alcohol y educación cerca de 0,2); después de ponderar, el máximo es 0,01 (Figura 14).</p>
+<table>
+<caption><b>Tabla 11:</b> Efecto de cumplir ≥ 150 min/semana sobre la HbA1c (puntos). Muestra analítica, N = 3.174.</caption>
+<thead><tr><th>Estimador</th><th class="n">ATE</th><th class="n">IC 95%</th><th class="n">p</th></tr></thead>
+<tbody>
+<tr><td>Ingenuo: Y ~ T (HC3)</td><td class="n">−0,053</td><td class="n">[−0,095; −0,010]</td><td class="n">0,015</td></tr>
+<tr class="dest"><td>Regresión backdoor (DoWhy; HC3)</td><td class="n">−0,011</td><td class="n">[−0,055; 0,032]</td><td class="n">0,61</td></tr>
+<tr><td>IPW (DoWhy; IC bootstrap, 500 réplicas)</td><td class="n">−0,010</td><td class="n">[−0,054; 0,031]</td><td class="n">0,66</td></tr>
+<tr><td>LinearDML (Random Forest como modelos de ruido)</td><td class="n">−0,020</td><td class="n">[−0,063; 0,024]</td><td class="n">—</td></tr>
+<tr><td>CausalForestDML</td><td class="n">−0,019</td><td class="n">[−0,152; 0,114]</td><td class="n">—</td></tr>
+</tbody></table>
+<div class="caja"><p><b>Resultado central.</b> Ajustado por los confusores, el efecto de la actividad física sobre la HbA1c es ≈ −0,01 puntos y su intervalo de confianza incluye el cero con holgura. Las cuatro estrategias de ajuste coinciden. El <b>sesgo de confusión</b> es de −0,053 − (−0,011) ≈ −0,042 puntos: cerca del 80% de la diferencia cruda se explicaba por quiénes son los activos (más jóvenes, más educados, con más ingreso, más hombres y con otro patrón de consumo de alcohol), no por la actividad. Sin ajustar, se habría sobreestimado el beneficio.</p></div>
+
+<h3>7.4. Las dos trampas del ajuste</h3>
+<p>Sobre los mismos 2.887 casos con cintura y diagnóstico observados, se comparó el efecto según el conjunto de ajuste (Tabla 12).</p>
+<table>
+<caption><b>Tabla 12:</b> Coeficiente de la actividad según el conjunto de ajuste (n = 2.887).</caption>
+<thead><tr><th>Ajuste</th><th class="n">Efecto</th><th class="n">IC 95%</th></tr></thead>
+<tbody>
+<tr class="dest"><td>Z (backdoor correcto): efecto total</td><td class="n">−0,013</td><td class="n">[−0,058; 0,031]</td></tr>
+<tr><td>Z + mediador (cintura): efecto directo</td><td class="n">+0,002</td><td class="n">[−0,042; 0,046]</td></tr>
+<tr><td>Z + colisionador (diagnóstico de prediabetes)</td><td class="n">−0,016</td><td class="n">[−0,059; 0,027]</td></tr>
+<tr><td>Z + mediador + colisionador</td><td class="n">−0,002</td><td class="n">[−0,045; 0,041]</td></tr>
+</tbody></table>
+<p>Ajustar por la cintura lleva el coeficiente de −0,013 a +0,002: se borra la parte del efecto que pasa por la adiposidad. La descomposición por producto de coeficientes lo cuantifica: los activos tienen 2,32 cm menos de cintura y cada centímetro suma 0,0067 puntos de HbA1c, de modo que el efecto indirecto es ≈ −0,016 y el total (−0,013) es la suma del directo (+0,002) y el indirecto. Ajustar por el mediador responde otra pregunta ("¿qué efecto tiene la actividad a igual cintura?") y subestima el efecto de la política. Condicionar en el colisionador mueve el coeficiente a −0,016: el sesgo es chico aquí porque el diagnóstico se asocia débilmente con la actividad, pero su dirección es impredecible, y por eso la regla es no condicionar nunca en él. Todos los valores son chicos y sus intervalos incluyen el cero; lo relevante es que el único canal con alguna señal es el de la adiposidad.</p>
+
+<h3>7.5. Refutaciones y sensibilidad a un confusor no observado</h3>
+<table>
+<caption><b>Tabla 13:</b> Pruebas de refutación de DoWhy sobre la regresión backdoor (100 simulaciones cada una; ATE original −0,0113).</caption>
+<thead><tr><th>Prueba</th><th>Criterio de aprobación</th><th class="n">Nuevo efecto</th><th class="n">p</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td>Causa común aleatoria</td><td>El ATE no cambia</td><td class="n">−0,0113</td><td class="n">0,92</td><td>Aprobada</td></tr>
+<tr><td>Tratamiento placebo (permutación)</td><td>El ATE cae a ≈ 0</td><td class="n">−0,0019</td><td class="n">0,88</td><td>Aprobada</td></tr>
+<tr><td>Submuestra del 80%</td><td>El ATE se mantiene</td><td class="n">−0,0109</td><td class="n">1,00</td><td>Aprobada</td></tr>
+</tbody></table>
+<p>Las tres pruebas se aprueban (Tabla 13): la estimación es estable. Que sea estable no la hace correcta, porque ninguna de estas pruebas detecta un confusor real omitido. Para eso se simuló un confusor $U$ de fuerza creciente sobre el tratamiento (proporción de tratamientos invertidos: 1%, 5% y 10%) y sobre el resultado (0,05; 0,10 y 0,20 puntos). En los escenarios débiles y moderados el ATE se mantiene entre −0,016 y +0,007; solo con el confusor más fuerte llega a +0,05. <b>En ningún escenario aparece un efecto beneficioso relevante.</b> Para ocultar un efecto clínicamente importante haría falta un confusor no medido que empujara en sentido contrario a todos los observados, lo que no es plausible: los confusores conocidos (educación, ingreso) favorecen a los activos, y los no medidos más probables (dieta, conciencia de salud) también.</p>
+
+<h3>7.6. Heterogeneidad del efecto y dosis-respuesta</h3>
+<p>Se estimó el CATE con Double ML usando Random Forest como modelos de ruido, con 5 pliegues de <i>cross-fitting</i> y con la edad, el sexo y el ingreso como modificadores (todos previos al tratamiento; la cintura no se usa porque es un mediador). LinearDML modela $\tau(x)$ como lineal en los modificadores y el bosque causal lo estima sin forma funcional (Figura 15).</p>
+<figure class="w100"><img src="figuras/f4_cate.png" alt="CATE">
+<figcaption><b>Figura 15:</b> CATE estimado por LinearDML según la edad y según el índice ingreso/pobreza (las demás variables en su media; banda: IC 95%), y distribución de los efectos individuales del bosque causal.</figcaption></figure>
+<p>La pendiente del CATE en la edad es positiva (+0,004 por año; p = 0,078): el efecto estimado es más favorable a los 50 años (≈ −0,08) y a los 60 (≈ −0,04), y se anula cerca de los 70. El bosque causal muestra el mismo patrón por grupos (−0,03 a −0,05 entre los 50 y 59 años; +0,01 a +0,03 entre los 70 y 80). El sexo y el ingreso no modifican el efecto (p &gt; 0,7). Los efectos individuales van de −0,14 a +0,07 (percentiles 5 y 95), pero solo el 3,3% de los casos tiene un intervalo individual que excluye el cero, una proporción compatible con el azar. No hay evidencia de subgrupos en los que la intervención sea claramente efectiva o contraproducente; si hubiera que focalizar, la mejor apuesta, con la cautela de un resultado no significativo, serían los adultos de 50 a 65 años.</p>
+<p>Al revisar la exposición se encontró que el 80% de los minutos de actividad de los activos proviene del trabajo (percentil 90: 42 horas semanales), y que la actividad laboral intensa no tiene los mismos beneficios que la recreativa (Holtermann et al., 2018). Por eso la dosis-respuesta usa la actividad recreativa, en horas semanales con tope de 15 (≈ percentil 95): cada hora adicional cambia la HbA1c en −0,002 [−0,008; +0,004], y 5 horas semanales frente a ninguna, en −0,010 [−0,041; +0,021]. Tampoco aparece un efecto relevante.</p>
+
+<h3>7.7. Sensibilidad a las decisiones previas</h3>
+<table>
+<caption><b>Tabla 14:</b> ATE (regresión backdoor, HC3) bajo decisiones alternativas.</caption>
+<thead><tr><th>Especificación</th><th class="n">ATE</th><th class="n">IC 95%</th><th class="n">p</th><th class="n">N</th></tr></thead>
+<tbody>
+<tr class="dest"><td>Principal</td><td class="n">−0,011</td><td class="n">[−0,055; 0,032]</td><td class="n">0,61</td><td class="n">3.174</td></tr>
+<tr><td>Conserva HbA1c &lt; 4%</td><td class="n">−0,008</td><td class="n">[−0,052; 0,035]</td><td class="n">0,70</td><td class="n">3.176</td></tr>
+<tr><td>Ingreso: solo casos completos</td><td class="n">−0,027</td><td class="n">[−0,074; 0,020]</td><td class="n">0,26</td><td class="n">2.739</td></tr>
+<tr><td>Pesos muestrales de NHANES (WLS)</td><td class="n">−0,047</td><td class="n">[−0,110; 0,017]</td><td class="n">0,15</td><td class="n">3.174</td></tr>
+<tr><td>T = solo actividad recreativa ≥ 150</td><td class="n">+0,001</td><td class="n">[−0,050; 0,052]</td><td class="n">0,97</td><td class="n">3.174</td></tr>
+</tbody></table>
+<p>En las cinco especificaciones el intervalo incluye el cero (Tabla 14). Con los pesos muestrales, que reproducen la población de EE.UU., el efecto es el más grande (−0,047; p = 0,15), pero sigue sin ser significativo y es el más impreciso. La Figura 16 resume todas las estimaciones: solo la ingenua excluye el cero.</p>
+<figure class="w80"><img src="figuras/f4_forest.png" alt="Forest plot">
+<figcaption><b>Figura 16:</b> Estimaciones del efecto de la actividad física sobre la HbA1c con su IC 95%.</figcaption></figure>
+
+<h2>8. Discusión: capacidad predictiva frente a palanca causal</h2>
+<p><b>¿Puede la variable más importante del modelo predictivo usarse como palanca?</b> No necesariamente. Las variables más importantes por permutación fueron la etnia, el HDL y el consumo de alcohol, y ninguna es una palanca. La etnia no es modificable, y su poder predictivo mezcla genética, condiciones de vida, acceso a la salud y diferencias en la lectura de la HbA1c. El HDL es otro marcador del mismo síndrome metabólico que la HbA1c: predice porque comparte causas, no porque subirlo baje la glucemia. El alcohol frecuente aparece como "protector" (OR 0,48), un ejemplo de asociación que no conviene leer causalmente: el consumo regular se asocia con mayor ingreso y otro perfil de salud, y la abstinencia en adultos mayores muchas veces se debe a una enfermedad previa. Recomendar beber para prevenir la diabetes sería un error grave. La importancia predictiva responde "¿qué variables cambian la predicción si las desordeno?", no "¿qué pasa con Y si intervengo X?".</p>
+<p><b>¿Cuándo una variable muy predictiva carece de poder causal, o tiene uno de signo opuesto?</b> Primero, cuando es efecto del resultado o comparte sus causas, como el HDL o el diagnóstico de prediabetes que se excluyó por fuga. Segundo, cuando la confusión domina, que es el caso de la actividad en este trabajo: la asociación cruda (significativa) desaparece al ajustar, y un confusor fuerte podría incluso invertir el signo (paradoja de Simpson; Pearl et al., 2016), por ejemplo si las personas ya enfermas hicieran más ejercicio por indicación médica. Tercero, cuando el modelo condiciona en mediadores: el Lasso llevó a cero la actividad porque la cintura, su mediador, ya estaba en el modelo; eso prueba que, conociendo la cintura, la actividad no agrega información, no que no sirva.</p>
+<p><b>Comparación con la evidencia experimental.</b> El resultado no contradice los ensayos de estilo de vida (Knowler et al., 2002), que combinan dieta, ejercicio y pérdida de peso en personas con prediabetes diagnosticada y logran efectos del orden de décimas de punto de HbA1c. Lo que no aparece aquí es un efecto de la actividad <i>sola</i>, medida por autorreporte, en personas <i>sin</i> diagnóstico. El único canal con alguna señal es la adiposidad, consistente con que el beneficio metabólico requiera cambios en el peso.</p>
+<p><b>Amenazas a la validez.</b> La confusión por dieta y conciencia de salud y la causalidad inversa harían parecer beneficiosa la actividad, de modo que el efecto real sería aún más cercano a cero. El error de medición de la actividad autorreportada atenúa el efecto hacia cero, y es la amenaza que podría ocultar un efecto real. La mezcla de actividad laboral y recreativa compromete la consistencia del tratamiento, aunque el resultado se mantiene con la actividad recreativa sola. La lectura étnica diferencial de la HbA1c agrega ruido, controlado parcialmente al incluir la etnia en el ajuste.</p>
+
+<h2>9. Ingeniería del proyecto</h2>
+<p>El trabajo se realizó en modalidad individual, con los cuatro roles del marco Scrum del enunciado documentados como funciones. Como <b>Project Lead</b>, el trabajo se dividió en issues por fase dentro de milestones, y cada cambio entró a la rama principal por <i>pull request</i>, con la rama protegida. Como <b>Backend & ML</b>, el código se organizó en ocho módulos con funciones testeables (cohorte, faltantes, inferencia, preprocesamiento, regresión, modelos y causal). Como <b>QA</b>, un Quality Gate en GitHub Actions ejecuta el linter y 54 pruebas en cada <i>pull request</i>, y cada uno se cierra con un veredicto <code>[APROBADO]</code> o <code>[BLOQUEADO]</code> sobre un checklist que incluye la ausencia de fuga de datos, la ejecución completa del notebook y el registro en la bitácora. Las pruebas cubren tres niveles: el contrato de la cohorte real (tamaño, criterios de inclusión, coherencia entre tratamiento y minutos), la ausencia de fuga (la matriz de Train es idéntica se pase o no Test; el PCA no cambia aunque Test se altere) y la corrección de los métodos sobre datos simulados con mecanismo conocido (el test de Little no rechaza bajo MCAR y sí bajo MAR; Games-Howell con dos grupos reproduce a Welch; el ajuste backdoor recupera un efecto causal conocido y el ajuste por mediador o colisionador se sesga como predice la teoría).</p>
+<p>La bitácora de ingeniería registra en cinco entradas el marco estratégico, la matriz de decisiones estadísticas, la autopsia de cuatro experimentos fallidos (el árbol sin podar, la fuga por variables posteriores al resultado, la descalibración de Naive Bayes y un test con separación perfecta), la justificación arco por arco del DAG y la trazabilidad del uso de asistentes de IA, con los errores detectados y las pruebas que los refutan. La aplicación web interactiva (diagnóstico y PCA, simulador predictivo y simulador causal) se desarrolla sobre los artefactos que produce el notebook (modelo predictivo, pipeline de PCA y resultados causales) y se documenta por separado.</p>
+
+<h2>10. Conclusiones</h2>
+<h3>10.1. Hallazgos principales</h3>
+<ol>
+<li><b>Los datos tienen las fricciones del mundo real y se trataron de forma explícita.</b> Los faltantes no son MCAR; el ingreso falta según la educación y probablemente según el propio ingreso, y se imputó con un indicador. La HbA1c tiene una cola pesada de diabetes no diagnosticada que viola la normalidad y la homocedasticidad; se usaron Welch, contrastes por rangos y errores robustos en lugar de forzar los supuestos.</li>
+<li><b>La asociación cruda entre actividad y HbA1c es real pero chica</b> (−0,055; d = −0,09) y la actividad depende de la educación, primera señal de confusión.</li>
+<li><b>Predecir la prediabetes con estas variables es posible pero limitado.</b> La logística con Lasso (AUC 0,656, bien calibrada) supera a los modelos más flexibles. Sirve para priorizar el tamizaje en los perfiles de mayor riesgo (etnias asiática y negra no hispana, cintura alta, HDL bajo, PCR alta, mayor edad), no para diagnosticar.</li>
+<li><b>No hay evidencia de que cumplir la recomendación de actividad física reduzca la HbA1c</b> en adultos de 50+ sin diagnóstico. Ajustado por los confusores, el efecto es ≈ −0,01 con IC que incluye el cero, por cuatro estimadores, con las refutaciones aprobadas y estable ante un confusor no observado y ante todas las decisiones alternativas. Cerca del 80% de la diferencia cruda era confusión. Si el efecto existe, es menor a unas 0,05 unidades.</li>
+<li><b>Predecir no es intervenir.</b> La variable más predictiva no es una palanca, y la palanca evaluada no predice ni muestra efecto causal relevante. El modelo predictivo sirve para detectar; la decisión de intervenir requiere evidencia causal.</li>
+</ol>
+<h3>10.2. Cumplimiento de los objetivos</h3>
+<p>Se caracterizaron los datos con contrastes y ANOVA con verificación de supuestos (O1); se auditó el modelo lineal y se redujo la dimensión sin fuga (O2); se comparó un torneo de cuatro familias con calibración e importancia (O3); se identificó, estimó y refutó el efecto causal con DoWhy y EconML (O4), y se sostuvo todo con un repositorio modular, pruebas automáticas y una bitácora de decisiones (O5).</p>
+<h3>10.3. Limitaciones</h3>
+<ul>
+<li><b>Diseño transversal:</b> no permite descartar la causalidad inversa; el recorte de la cohorte la atenúa pero no la elimina.</li>
+<li><b>Medición de la exposición:</b> la actividad es autorreportada, con sobrerreporte probable y dominada por la actividad laboral.</li>
+<li><b>Confusión no medida:</b> la dieta crónica y la genética no están disponibles de forma confiable; el análisis de sensibilidad acota pero no elimina su efecto.</li>
+<li><b>Medición del resultado:</b> la HbA1c puede leer distinto entre grupos étnicos con igual glucemia.</li>
+<li><b>Validez externa:</b> los resultados corresponden a EE.UU. entre 2017 y 2020; el análisis principal no usa los pesos muestrales.</li>
+</ul>
+<h3>10.4. Trabajo futuro</h3>
+<p>En orden de valor esperado: (i) evaluar un programa de actividad con un diseño aleatorizado o cuasi-experimental; (ii) usar acelerometría en lugar de autorreporte (disponible en otros ciclos de NHANES); (iii) incorporar la dieta con índices de calidad dietaria y modelos de error de medición; (iv) estimar el efecto con los pesos y el diseño muestral completos para obtener estimaciones poblacionales; (v) estudiar la interacción entre actividad y adiposidad como posible vía del efecto.</p>
+
+<div class="ref">
+<h2>Referencias</h2>
+<p>American Diabetes Association (2024). 2. Diagnosis and classification of diabetes: <i>Standards of Care in Diabetes—2024</i>. <i>Diabetes Care</i>, 47(Supl. 1), S20–S42.</p>
+<p>Breiman, L. (2001). Random forests. <i>Machine Learning</i>, 45(1), 5–32.</p>
+<p>Breiman, L., Friedman, J., Olshen, R. y Stone, C. (1984). <i>Classification and Regression Trees</i>. Wadsworth.</p>
+<p>Breusch, T. S. y Pagan, A. R. (1979). A simple test for heteroscedasticity and random coefficient variation. <i>Econometrica</i>, 47(5), 1287–1294.</p>
+<p>Brown, M. B. y Forsythe, A. B. (1974). Robust tests for the equality of variances. <i>Journal of the American Statistical Association</i>, 69(346), 364–367.</p>
+<p>Bull, F. C. et al. (2020). World Health Organization 2020 guidelines on physical activity and sedentary behaviour. <i>British Journal of Sports Medicine</i>, 54(24), 1451–1462.</p>
+<p>Centers for Disease Control and Prevention (2021). <i>National Health and Nutrition Examination Survey 2017–March 2020 Prepandemic Data Files</i>. National Center for Health Statistics.</p>
+<p>Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C., Newey, W. y Robins, J. (2018). Double/debiased machine learning for treatment and structural parameters. <i>The Econometrics Journal</i>, 21(1), C1–C68.</p>
+<p>Cook, R. D. (1977). Detection of influential observation in linear regression. <i>Technometrics</i>, 19(1), 15–18.</p>
+<p>Games, P. A. y Howell, J. F. (1976). Pairwise multiple comparison procedures with unequal n's and/or variances. <i>Journal of Educational Statistics</i>, 1(2), 113–125.</p>
+<p>Han, J., Kamber, M. y Pei, J. (2012). <i>Data Mining: Concepts and Techniques</i> (3.ª ed.). Morgan Kaufmann.</p>
+<p>Hernán, M. A. y Robins, J. M. (2020). <i>Causal Inference: What If</i>. Chapman &amp; Hall/CRC.</p>
+<p>Holtermann, A., Krause, N., van der Beek, A. J. y Straker, L. (2018). The physical activity paradox: six reasons why occupational physical activity does not confer the cardiovascular health benefits that leisure time physical activity does. <i>British Journal of Sports Medicine</i>, 52(3), 149–150.</p>
+<p>James, G., Witten, D., Hastie, T., Tibshirani, R. y Taylor, J. (2023). <i>An Introduction to Statistical Learning with Applications in Python</i>. Springer.</p>
+<p>Jarque, C. M. y Bera, A. K. (1980). Efficient tests for normality, homoscedasticity and serial independence of regression residuals. <i>Economics Letters</i>, 6(3), 255–259.</p>
+<p>Knowler, W. C. et al., Diabetes Prevention Program Research Group (2002). Reduction in the incidence of type 2 diabetes with lifestyle intervention or metformin. <i>New England Journal of Medicine</i>, 346(6), 393–403.</p>
+<p>Little, R. J. A. (1988). A test of missing completely at random for multivariate data with missing values. <i>Journal of the American Statistical Association</i>, 83(404), 1198–1202.</p>
+<p>MacKinnon, J. G. y White, H. (1985). Some heteroskedasticity-consistent covariance matrix estimators with improved finite sample properties. <i>Journal of Econometrics</i>, 29(3), 305–325.</p>
+<p>Molak, A. (2023). <i>Causal Inference and Discovery in Python</i>. Packt Publishing.</p>
+<p>Montgomery, D. C. (2019). <i>Design and Analysis of Experiments</i> (10.ª ed.). Wiley.</p>
+<p>Müller, A. C. y Guido, S. (2016). <i>Introduction to Machine Learning with Python</i>. O'Reilly Media.</p>
+<p>Nathan, D. M., Kuenen, J., Borg, R., Zheng, H., Schoenfeld, D. y Heine, R. J. (2008). Translating the A1C assay into estimated average glucose values. <i>Diabetes Care</i>, 31(8), 1473–1478.</p>
+<p>Ness, R. O. (2025). <i>Causal AI</i>. Manning Publications.</p>
+<p>Pearl, J., Glymour, M. y Jewell, N. P. (2016). <i>Causal Inference in Statistics: A Primer</i>. Wiley.</p>
+<p>Rosenbaum, P. R. y Rubin, D. B. (1983). The central role of the propensity score in observational studies for causal effects. <i>Biometrika</i>, 70(1), 41–55.</p>
+<p>Rubin, D. B. (1976). Inference and missing data. <i>Biometrika</i>, 63(3), 581–592.</p>
+<p>Strobl, C., Boulesteix, A.-L., Zeileis, A. y Hothorn, T. (2007). Bias in random forest variable importance measures: illustrations, sources and a solution. <i>BMC Bioinformatics</i>, 8, 25.</p>
+<p>Szretter Noste, M. E. (2017). <i>Apunte de regresión lineal</i>. Departamento de Matemática, FCEyN, Universidad de Buenos Aires.</p>
+<p>Wager, S. y Athey, S. (2018). Estimation and inference of heterogeneous treatment effects using random forests. <i>Journal of the American Statistical Association</i>, 113(523), 1228–1242.</p>
+<p>Walpole, R. E., Myers, R. H., Myers, S. L. y Ye, K. (2012). <i>Probabilidad y estadística para ingeniería y ciencias</i> (9.ª ed.). Pearson.</p>
+<p>Welch, B. L. (1947). The generalization of "Student's" problem when several different population variances are involved. <i>Biometrika</i>, 34(1–2), 28–35.</p>
+<p>White, H. (1980). A heteroskedasticity-consistent covariance matrix estimator and a direct test for heteroskedasticity. <i>Econometrica</i>, 48(4), 817–838.</p>
+</div>
+
+<p class="nota" style="margin-top:0.5cm">Código, notebook y bitácora: https://github.com/carojustcaro/tp-estadistica-avanzada. Todos los resultados se reproducen con <code>python -m src.data_download</code>, la ejecución completa de <code>notebooks/TP_Integrador_Final.ipynb</code> y <code>python informe/generar_pdf.py</code>.</p>
+</body>
+</html>

@@ -135,8 +135,49 @@ Modelo de referencia (Train): HbA1c ~ activo + Z. R² = 0,052, R²aj = 0,042, F 
 - PC1 "adiposidad e inflamación" (26%: peso, cintura, IMC ≈ 0,92; PCR +0,49; HDL −0,44). PC2 "presión arterial" (14%: PAD 0,86, PAS 0,76). PC3 "envejecimiento y sedentarismo" (12%: edad 0,71; actividad −0,57).
 - Estabilidad: la varianza de PC1–PC3 en Test (3,15 / 1,54 / 1,57) es similar a la de Train (3,15 / 1,63 / 1,40).
 
+### 2.8 Torneo predictivo (Fase 3 · `src/models.py` · rol: Backend & ML)
+Target `prediabetes_plus` (HbA1c ≥ 5,7%, 49,9%). 25 features. StratifiedKFold(5) en Train, métrica AUC-ROC; Test evaluado una sola vez.
+
+| Modelo | Hiperparámetros elegidos | AUC CV | AUC Train | AUC Test | F1 Test | Brier | ECE |
+|---|---|---|---|---|---|---|---|
+| **Logística (Lasso)** | C = 0,1, l1_ratio = 1 | **0,692** | 0,708 | **0,656** | **0,625** | **0,232** | 0,040 |
+| Random Forest | 500 árboles, max_depth 6, min_leaf 20, log2 | 0,686 (OOB 0,685) | 0,785 | 0,644 | 0,602 | 0,235 | **0,034** |
+| Naive Bayes | var_smoothing 0,1 | 0,674 | 0,691 | 0,642 | 0,595 | 0,249 | 0,102 |
+| CART podado | ccp_alpha 0,0023 (12 hojas) | 0,620 | 0,689 | 0,630 | 0,588 | 0,241 | 0,061 |
+| CART sin podar | — (548 hojas) | — | 1,000 | 0,524 | 0,530 | 0,476 | 0,476 |
+
+**Decisiones:**
+- **Modelo para la app: logística Lasso.** Mejor discriminación y F1, bien calibrada (no requiere recalibración) e interpretable con odds ratios. Se guarda en `artifacts/modelo_predictivo.joblib`.
+- **Odds ratios** desde una logística sin penalizar sobre el mismo diseño: la penalización sesga los coeficientes y no da errores estándar válidos.
+- **Importancia:** se reporta la de permutación en Test. La MDI sobrevalora continuas de alta cardinalidad: cintura (1º → 6º), log PCR (3º → 13º), colesterol total (7º → 24º); etnia sube (4º → 1º).
+- **`activo`:** Lasso lo lleva a cero y queda 20º por permutación. No tiene valor predictivo una vez conocidas las demás variables. Pasa a la Fase 4 como pregunta causal.
+- **Desempeño modesto (AUC ≈ 0,66):** se acepta y se reporta. Sin glucemia ni antecedentes familiares, la prediabetes es difícil de anticipar con estas variables.
+
 ## Entrada 3 — Autopsia de Experimentos Fallidos
-*(pendiente: al menos 2 experimentos)*
+
+### Experimento fallido #1 — Árbol CART sin restricciones (Fase 3.3)
+- **Qué se hizo:** `DecisionTreeClassifier` sin límite de profundidad ni de hojas.
+- **Qué pasó:** 548 hojas, profundidad 23. AUC Train = 1,000 y AUC Test = 0,524, apenas mejor que el azar. Brier 0,476 y ECE 0,476: predice probabilidades 0 o 1 que casi siempre son falsas.
+- **Por qué:** cada hoja termina con 1 a 5 casos; el árbol memorizó el ruido de Train. Con una señal débil (AUC ≈ 0,69 en el mejor caso), casi toda la estructura que encuentra es ruido.
+- **Corrección:** poda por costo-complejidad con α elegido por CV (α = 0,0023, 12 hojas, AUC Test 0,630).
+- **Lección:** el AUC de entrenamiento no dice nada sobre la generalización; la comparación Train/Test (o la CV) es obligatoria.
+
+### Experimento fallido #2 — Fuga de datos por variables consecuencia del resultado (Fase 3.8)
+- **Qué se hizo:** se agregaron `dx_prediabetes` ("¿un médico le dijo que tiene prediabetes?") y `test_glucosa_3a` ("¿le midieron la glucosa en los últimos 3 años?") a la logística.
+- **Qué pasó:** el AUC subió de 0,692 a 0,712 en CV y de 0,656 a 0,672 en Test. Una mejora "gratis" que resultó sospechosa.
+- **Por qué es fuga:** el diagnóstico de prediabetes existe porque una medición previa de glucosa fue alta: es un registro anterior del propio resultado. Y el caso de uso (tamizaje de personas sin diagnóstico) no dispone de esa información. En el DAG, además, son colisionadores (los afectan la conducta de cuidado y la glucemia).
+- **Corrección:** se excluyen de `FEATURES` y un test (`test_features_sin_fuga_ni_redundancia`) impide que vuelvan a entrar.
+- **Lección:** una variable que mejora el modelo puede estar midiendo el resultado. Antes de agregar una feature hay que preguntar cuándo se genera respecto de Y.
+
+### Experimento fallido #3 — Naive Bayes: ordena bien, pero sus probabilidades no sirven (Fase 3.6)
+- **Qué pasó:** AUC Test 0,642 (cerca de la logística), pero ECE 0,102, más del doble que la logística (0,040) y el RF (0,034). Predice probabilidades extremas (0,08 o 0,88) donde la frecuencia real es 0,23 y 0,63.
+- **Por qué:** supone independencia condicional entre features que están correlacionadas (PAS–PAD r = 0,59; cintura–PCR r = 0,35; cintura–HDL r = −0,32). Multiplica evidencia redundante y exagera la confianza.
+- **Decisión:** no se usa para la app, que muestra probabilidades. Si se quisiera usar, habría que recalibrarlo (isotónica) o eliminar las variables redundantes.
+
+### Experimento fallido #4 — Test con separación perfecta (Fase 1.1, QA)
+- **Qué pasó:** el test de `missingness_model` falló con OR = ∞: el faltante simulado se generaba con un umbral determinista (`falta si a > 0,5`), lo que separa perfectamente las clases y la logística no converge.
+- **Corrección:** se simuló un mecanismo MAR probabilístico, P(falta) = logística(1,5·a).
+- **Lección:** los datos sintéticos de un test tienen que respetar los supuestos del método que se está probando.
 
 ## Entrada 4 — Formalización del Debate Causal
 *(pendiente: justificación arco por arco del DAG, latentes y amenazas a la validez)*

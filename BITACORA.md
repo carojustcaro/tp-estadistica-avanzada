@@ -180,7 +180,66 @@ Target `prediabetes_plus` (HbA1c ≥ 5,7%, 49,9%). 25 features. StratifiedKFold(
 - **Lección:** los datos sintéticos de un test tienen que respetar los supuestos del método que se está probando.
 
 ## Entrada 4 — Formalización del Debate Causal
-*(pendiente: justificación arco por arco del DAG, latentes y amenazas a la validez)*
+
+*Rol: Backend & ML / Causal. Código: `src/causal.py`; notebook, Fase 4.*
+
+### 4.1 Pregunta y estimando
+En adultos de 50+ sin diabetes diagnosticada, ¿cuánto cambia la HbA1c si una persona pasa a cumplir ≥ 150 min/semana de actividad moderada a vigorosa? Estimando: ATE = E[Y | do(T=1)] − E[Y | do(T=0)], en puntos de HbA1c. Muestra analítica completa (N = 3.174): no hay evaluación predictiva que proteger.
+
+### 4.2 Justificación arco por arco del DAG
+
+| Arco | Justificación | Evidencia en los datos |
+|---|---|---|
+| Edad → T, Edad → Y | La actividad cae con la edad; la HbA1c sube con la edad (glicación acumulada, menor masa muscular). | SMD = 0,27 entre activos e inactivos; OR 1,24 por DE en la Fase 3. |
+| Sexo → T, Sexo → Y | Los hombres reportan más actividad (sobre todo laboral); hay diferencias hormonales en el metabolismo de la glucosa. | SMD = 0,29 (el confusor más desbalanceado). |
+| Etnia → T, Etnia → Y | Patrones culturales y de empleo; diferencias de prevalencia de diabetes y de lectura de la HbA1c. | ANOVA de Welch, p ≈ 10⁻¹⁵ (Fase 1.3). |
+| Educación → T, Educación → Y | La educación aumenta la actividad recreativa y el acceso a información de salud. | χ² actividad × educación, p ≈ 10⁻¹³ (Fase 1.2). |
+| Ingreso (PIR) → T, PIR → Y | Tiempo libre, acceso a espacios y alimentación de mejor calidad. | SMD = 0,23. |
+| Tabaco y alcohol → T, → Y | Hábitos que agrupan estilos de vida; el tabaco aumenta la resistencia a la insulina. | Alcohol: SMD 0,19–0,21; OR 0,48 (frecuente) en la Fase 3. |
+| Salud previa (ECV, artritis, cáncer) → T, → Y | La enfermedad limita la actividad y comparte factores de riesgo metabólico. | Artritis y ECV, más frecuentes en inactivos. |
+| Acceso y origen (seguro, nacido en EE.UU., estado civil) → T, → Y | Determinantes sociales de la conducta y del control de la salud. | Nacido en EE.UU.: coeficiente −0,12 en el MCO de la Fase 2. |
+| **T → Y** | Efecto directo: la contracción muscular aumenta la captación de glucosa independiente de la insulina. | Es lo que se estima. |
+| **T → M (cintura) → Y** | La actividad reduce la grasa visceral; la adiposidad central causa resistencia a la insulina. | Activos: −2,3 cm de cintura; cada cm, +0,007 de HbA1c. |
+| **T → C ← Y** | El diagnóstico de prediabetes requiere una glucemia alta (Y → C) y contacto con el sistema de salud, mayor en personas que se cuidan (T → C). | En la Fase 3, C "mejoraba" la predicción (fuga). |
+| U → T, U → Y (no observado) | Dieta crónica, genética y "conciencia de salud" influyen en la actividad y en la glucemia. NHANES no los mide de forma confiable (el recordatorio dietario de 24 h tiene mucho error). | No testeable: se evalúa con sensibilidad. |
+
+**Arcos que se descartaron y por qué:**
+- Y → T (causalidad inversa): se mitiga con el recorte de la cohorte, porque se excluyen los diagnosticados, que cambian la conducta *por* el diagnóstico. No se elimina: una hiperglucemia no diagnosticada puede dar cansancio y reducir la actividad. Es una amenaza (ver 4.4).
+- Cintura → T: la obesidad también reduce la actividad. Si existiera, la cintura sería además confusor (M ↔ T). Se eligió la dirección T → M porque en la cohorte la adiposidad es mayormente consecuencia de hábitos de largo plazo; es un supuesto discutible y queda registrado.
+
+### 4.3 Identificación (criterio backdoor)
+- Con U en el grafo, DoWhy devuelve **ningún conjunto backdoor válido**: el efecto no es identificable sin supuestos adicionales.
+- Bajo el supuesto de "no confusión no medida" (grafo sin U), DoWhy identifica como conjunto backdoor exactamente los 26 regresores de Z, sin el mediador ni el colisionador (verificado en el notebook y en `test_backdoor_elige_z_sin_mediador_ni_colisionador`).
+- Positividad: propensity score entre ≈ 0,15 y ≈ 0,9 en ambos grupos, con superposición completa. No se recorta la muestra.
+
+### 4.4 Amenazas a la validez interna
+
+| Amenaza | Dirección probable del sesgo | Cómo se abordó |
+|---|---|---|
+| Confusión no medida (dieta, genética, conciencia de salud) | Hace parecer beneficiosa la actividad (los activos comen mejor). El efecto real sería **todavía más cercano a 0**. | Sensibilidad con U simulado: el ATE queda entre −0,016 y +0,05 en todos los escenarios. |
+| Causalidad inversa (hiperglucemia no diagnosticada → cansancio → menos actividad) | Hace parecer beneficiosa la actividad. | Exclusión de diagnosticados; diseño transversal → no se puede eliminar. Limitación declarada. |
+| Error de medición en T (actividad autorreportada, sobrerreporte) | Atenúa el efecto hacia 0. | Se reporta. La dosis-respuesta con horas tampoco muestra pendiente. |
+| Consistencia de T (actividad laboral vs. recreativa: "paradoja de la actividad física") | Ambigua: la actividad laboral intensa se asocia con nivel socioeconómico bajo. | Sensibilidad con T = solo actividad recreativa: ATE ≈ 0,001. |
+| Medición de Y (la HbA1c lee distinto según etnia y anemia) | Ruido diferencial por etnia; la etnia está en Z. | Exclusión de HbA1c < 4%; etnia en el ajuste. |
+| Pesos muestrales no usados en el principal | Afecta la validez externa más que la interna. | Sensibilidad con WLS: ATE −0,047 (p = 0,15), el más grande pero no significativo. |
+
+### 4.5 Resultados
+
+| Estimador | ATE | IC 95% |
+|---|---|---|
+| Ingenuo (Y ~ T, HC3) | −0,053 | [−0,095; −0,010] |
+| Regresión backdoor (DoWhy, HC3) | −0,011 | [−0,055; 0,032] |
+| IPW (DoWhy; IC bootstrap 500) | −0,010 | [−0,054; 0,031] |
+| LinearDML (RF como modelos de ruido) | −0,020 | [−0,063; 0,024] |
+| CausalForestDML | −0,019 | [−0,152; 0,114] |
+
+- **Sesgo de confusión:** −0,053 − (−0,011) ≈ −0,042. Cerca del 80% de la diferencia cruda es confusión.
+- **Trampas (mismos 2.887 casos):** Z → −0,013; Z + mediador → +0,002 (se pierde el efecto indirecto ≈ −0,016 vía cintura); Z + colisionador → −0,016 (sesgo de Berkson).
+- **Refutaciones (100 simulaciones):** causa común aleatoria −0,011 (p = 0,92) · placebo −0,002 (p = 0,88) · submuestra 80% −0,011 (p = 1,00). Las tres se aprueban.
+- **CATE:** sin heterogeneidad significativa. Pendiente en edad +0,004/año (p ≈ 0,08): efecto algo más favorable entre los 50 y 65 años (≈ −0,08 a los 50; se anula cerca de los 70). Solo ≈ 3% de los CATE individuales excluye el 0 (el azar daría 5%).
+- **Dosis-respuesta (actividad recreativa, horas/semana):** −0,002 por hora; 5 h vs. 0: −0,01 [−0,04; +0,02].
+
+**Conclusión causal:** no hay evidencia de que cumplir la recomendación de actividad física reduzca la HbA1c en esta población. Si el efecto existe, es menor a ≈ 0,05 puntos. La asociación cruda era mayormente confusión. Esto no contradice los ensayos de estilo de vida, que combinan dieta, ejercicio y pérdida de peso en personas con prediabetes diagnosticada.
 
 ## Entrada 5 — Trazabilidad y Uso Ético de Asistentes de IA
 
@@ -231,5 +290,15 @@ Target `prediabetes_plus` (HbA1c ≥ 5,7%, 49,9%). 25 features. StratifiedKFold(
   - *Error de la IA (narrativa):* el texto decía que el CART podado quedaba "tercero"; según el AUC en Test (0,630) quedaba último entre los modelos podados. Se corrigió contra la tabla.
   - *Error de la IA:* el README indicaba ejecutar el notebook con `jupyter nbconvert`, que no estaba en las dependencias. Se agregó `nbconvert` y se verificó el comando.
   - *Prueba determinística:* el árbol sin podar debe sobreajustar (AUC Train = 1 y Test al menos 0,15 menor); el camino de poda es no decreciente; el ECE de probabilidades bien calibradas es < 0,02; un test impide reincorporar variables con fuga (`dx_prediabetes`, `test_glucosa_3a`) o redundantes (`imc`, `peso`).
+
+- **Sesión IA-09 · 2026-12-03** · Fase 4: inferencia causal (DAG, DoWhy, DML y CATE).
+  - *Pedido:* "sigamos con fase 4".
+  - *Producido:* `src/causal.py`, `tests/test_causal.py`, la Fase 4 y las conclusiones del notebook, `artifacts/causal_results.json`, la Entrada 4 y el README.
+  - *Hallazgo metodológico:* con el confusor no observado U en el grafo, DoWhy no encontró ningún conjunto backdoor (efecto no identificable). La IA había incluido U en el grafo de trabajo y la estimación falló. Corrección: dos grafos, el completo (que documenta que el efecto no es identificable) y uno bajo el supuesto explícito de no confusión no medida, cuya violación se evalúa con sensibilidad.
+  - *Error de la IA:* la dosis-respuesta usaba la actividad total con tope en el percentil 99, que resultó ser **118 h/semana**, un valor imposible. Al revisar la distribución, el 80% de los minutos venía de la actividad laboral. Corrección: actividad recreativa con tope de 15 h/semana (≈ p95), y la consistencia del tratamiento se incorporó como amenaza a la validez.
+  - *Error de la IA:* al notebook le faltaba importar `regression_effect` y la ejecución completa falló en la sección 4.3. Se detectó con `Restart & Run All`.
+  - *Error de la IA (cifras):* la Entrada 4 citaba IC del estimador ingenuo y del IPW tomados de una ejecución exploratoria (errores clásicos y 200 réplicas bootstrap). Se corrigieron con los valores finales del notebook (HC3 y 500 réplicas).
+  - *Entorno:* instalar `econml` bajó scipy de 1.17.1 a 1.15.3. Se verificó con `pip check` y la suite completa de tests antes de fijar la versión en `requirements.txt`.
+  - *Prueba determinística:* DAG simulado con efecto total conocido (−0,14 = directo −0,10 + indirecto −0,04): la regresión backdoor y el IPW lo recuperan; el estimador ingenuo está sesgado; ajustar por el mediador devuelve solo el efecto directo; ajustar por el colisionador sesga; la descomposición de mediación es aditiva; con U en el grafo no hay conjunto backdoor.
 
 **Criterio general de uso:** la IA propuso código, tests y redacción; cada número del notebook y de la bitácora sale de una ejecución reproducible (`Restart & Run All` + `pytest`), y cada decisión metodológica la revisa y aprueba la autora en el PR correspondiente (veredicto QA).

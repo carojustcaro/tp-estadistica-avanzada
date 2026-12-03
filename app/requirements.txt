@@ -1,0 +1,9 @@
+# Dependencias livianas para el deploy de la app (Streamlit Community Cloud).
+# Las versiones de numpy, pandas y scikit-learn deben coincidir con las que generaron artifacts/*.joblib.
+streamlit==1.68.0
+plotly==7.2.0
+numpy==2.4.6
+pandas==3.1.2
+scikit-learn==1.9.1
+scipy==1.15.3
+joblib==1.6.0

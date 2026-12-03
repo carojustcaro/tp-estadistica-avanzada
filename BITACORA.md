@@ -307,4 +307,10 @@ En adultos de 50+ sin diabetes diagnosticada, ¿cuánto cambia la HbA1c si una p
   - *Corrección de la autora:* faltaba una introducción al caso para un lector que no sabe qué es la HbA1c. Se agregó la sección 1.1 con la definición, la diferencia con la glucosa en ayunas, los umbrales y el uso de la HbA1c como variable continua.
   - *Verificación:* cada cifra del informe se contrastó con la salida del notebook (se corrigieron la asimetría y la curtosis de la cohorte, que venían del Sprint 0 con N = 3.231). El PDF se revisó página por página renderizado a imagen.
 
+- **Sesión IA-11 · 2026-12-03** · Fase 5: web app en Streamlit.
+  - *Pedido:* una app moderna, interactiva, profesional y divertida, con colores plateados y celestes y mucho cuidado de la experiencia de uso.
+  - *Producido:* `app/` (inicio, diagnóstico con PCA, simulador predictivo, simulador causal y método), `src/export_app.py` (artefactos determinísticos: modelo, 200 réplicas bootstrap, PCA, grilla de CATE y metadatos), `.streamlit/config.toml`, `app/requirements.txt` liviano para el deploy y 7 tests de humo con `AppTest`.
+  - *Decisiones:* la app no reentrena (usa artefactos auditados, versionados en `artifacts/`); el intervalo de la probabilidad sale de un bootstrap del modelo; la explicación por caso es la descomposición exacta del log-odds; la paleta de gráficos (azul cobalto, coral, verde azulado) se validó para daltonismo.
+  - *Errores detectados al revisar la app en el navegador:* etiquetas del biplot apiladas en el origen (en Plotly el texto va en la cola de la flecha), etiquetas del medidor cortadas, DAG demasiado chico en disposición horizontal, leyenda encima del título, ejes del mapa de calor tratados como numéricos y comas del texto reemplazadas por puntos al formatear miles. Además, un f-string con barra invertida que no corre en Python 3.11 (lo detectó ruff). Todos corregidos.
+
 **Criterio general de uso:** la IA propuso código, tests y redacción; cada número del notebook y de la bitácora sale de una ejecución reproducible (`Restart & Run All` + `pytest`), y cada decisión metodológica la revisa y aprueba la autora en el PR correspondiente (veredicto QA).

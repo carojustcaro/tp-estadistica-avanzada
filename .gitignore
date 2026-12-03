@@ -3,6 +3,8 @@ __pycache__/
 .venv/
 .ipynb_checkpoints/
 *.joblib
+!artifacts/*.joblib
 data/processed/
 .pytest_cache/
 .ruff_cache/
+.claude/

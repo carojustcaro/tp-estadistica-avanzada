@@ -291,4 +291,14 @@ En adultos de 50+ sin diabetes diagnosticada, ¿cuánto cambia la HbA1c si una p
   - *Error de la IA:* el README indicaba ejecutar el notebook con `jupyter nbconvert`, que no estaba en las dependencias. Se agregó `nbconvert` y se verificó el comando.
   - *Prueba determinística:* el árbol sin podar debe sobreajustar (AUC Train = 1 y Test al menos 0,15 menor); el camino de poda es no decreciente; el ECE de probabilidades bien calibradas es < 0,02; un test impide reincorporar variables con fuga (`dx_prediabetes`, `test_glucosa_3a`) o redundantes (`imc`, `peso`).
 
+- **Sesión IA-09 · 2026-12-03** · Fase 4: inferencia causal (DAG, DoWhy, DML y CATE).
+  - *Pedido:* "sigamos con fase 4".
+  - *Producido:* `src/causal.py`, `tests/test_causal.py`, la Fase 4 y las conclusiones del notebook, `artifacts/causal_results.json`, la Entrada 4 y el README.
+  - *Hallazgo metodológico:* con el confusor no observado U en el grafo, DoWhy no encontró ningún conjunto backdoor (efecto no identificable). La IA había incluido U en el grafo de trabajo y la estimación falló. Corrección: dos grafos, el completo (que documenta que el efecto no es identificable) y uno bajo el supuesto explícito de no confusión no medida, cuya violación se evalúa con sensibilidad.
+  - *Error de la IA:* la dosis-respuesta usaba la actividad total con tope en el percentil 99, que resultó ser **118 h/semana**, un valor imposible. Al revisar la distribución, el 80% de los minutos venía de la actividad laboral. Corrección: actividad recreativa con tope de 15 h/semana (≈ p95), y la consistencia del tratamiento se incorporó como amenaza a la validez.
+  - *Error de la IA:* al notebook le faltaba importar `regression_effect` y la ejecución completa falló en la sección 4.3. Se detectó con `Restart & Run All`.
+  - *Error de la IA (cifras):* la Entrada 4 citaba IC del estimador ingenuo y del IPW tomados de una ejecución exploratoria (errores clásicos y 200 réplicas bootstrap). Se corrigieron con los valores finales del notebook (HC3 y 500 réplicas).
+  - *Entorno:* instalar `econml` bajó scipy de 1.17.1 a 1.15.3. Se verificó con `pip check` y la suite completa de tests antes de fijar la versión en `requirements.txt`.
+  - *Prueba determinística:* DAG simulado con efecto total conocido (−0,14 = directo −0,10 + indirecto −0,04): la regresión backdoor y el IPW lo recuperan; el estimador ingenuo está sesgado; ajustar por el mediador devuelve solo el efecto directo; ajustar por el colisionador sesga; la descomposición de mediación es aditiva; con U en el grafo no hay conjunto backdoor.
+
 **Criterio general de uso:** la IA propuso código, tests y redacción; cada número del notebook y de la bitácora sale de una ejecución reproducible (`Restart & Run All` + `pytest`), y cada decisión metodológica la revisa y aprueba la autora en el PR correspondiente (veredicto QA).

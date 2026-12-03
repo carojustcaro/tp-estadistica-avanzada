@@ -3,7 +3,7 @@
 [![Quality Gate](https://github.com/carojustcaro/tp-estadistica-avanzada/actions/workflows/quality-gate.yml/badge.svg)](https://github.com/carojustcaro/tp-estadistica-avanzada/actions/workflows/quality-gate.yml)
 ![Python](https://img.shields.io/badge/python-3.11-blue)
 ![Datos](https://img.shields.io/badge/datos-NHANES%202017--2020-informational)
-![Estado](https://img.shields.io/badge/estado-Fase%203%20de%205-yellow)
+![Estado](https://img.shields.io/badge/estado-Fase%204%20de%205-yellow)
 
 Trabajo Práctico Integrador de **Estadística Aplicada y Modelos de Regresión** (UCA, 2026). Modalidad individual.
 
@@ -51,6 +51,10 @@ flowchart LR
 | **2 · Supuestos** | Heterocedasticidad (BP p = 0,015) → HC3. Residuos con cola pesada (diabetes no diagnosticada, casos reales). VIF: peso/IMC/cintura colineales → solo cintura. |
 | **2 · PCA** | PC1 adiposidad e inflamación (26%), PC2 presión arterial (14%), PC3 envejecimiento y sedentarismo (12%). |
 | **3 · Torneo** | Gana la logística Lasso (AUC Test 0,656, ECE 0,04). El RF no supera al modelo lineal. Naive Bayes, mal calibrado (ECE 0,10). La actividad física no tiene valor predictivo (Lasso la lleva a 0; 20ª por permutación). |
+| **4 · DAG y backdoor** | DoWhy identifica como conjunto de ajuste exactamente Z (sin el mediador ni el colisionador). Con un confusor no observado U el efecto no es identificable: se trabaja bajo el supuesto de no confusión no medida y se mide la sensibilidad. |
+| **4 · ATE** | **No hay evidencia de efecto.** Ingenuo −0,053 [−0,095; −0,010] → regresión backdoor −0,011 [−0,055; 0,032], IPW −0,010, LinearDML −0,020, bosque causal −0,019; todos con IC que incluyen el 0. ~80% de la diferencia cruda era confusión. |
+| **4 · Robustez** | Refutaciones aprobadas (causa común aleatoria, placebo, submuestra 80%). Estable ante U simulado, pesos muestrales, ingreso completo y T recreativa. Ajustar por la cintura (mediador) borra el efecto indirecto (≈ −0,016). |
+| **4 · CATE** | Sin heterogeneidad significativa. Tendencia (p ≈ 0,08) a un efecto más favorable entre los 50 y 65 años. Dosis-respuesta: 5 h/semana de actividad recreativa, −0,01 [−0,04; +0,02]. |
 
 El detalle de cada decisión, los supuestos violados y los experimentos fallidos están en [`BITACORA.md`](BITACORA.md).
 
@@ -65,11 +69,12 @@ El detalle de cada decisión, los supuestos violados y los experimentos fallidos
 │   ├── inference.py       # Welch, χ², ANOVA (Welch/Kruskal), Games-Howell
 │   ├── preprocessing.py   # partición única y pipelines sin fuga
 │   ├── regression.py      # MCO, Gauss-Markov, influencia, VIF
-│   └── models.py          # torneo: logística, Naive Bayes, CART, Random Forest
+│   ├── models.py          # torneo: logística, Naive Bayes, CART, Random Forest
+│   └── causal.py          # DAG, DoWhy (backdoor, IPW, refutaciones), DML y CATE
 ├── notebooks/
 │   └── TP_Integrador_Final.ipynb   # notebook maestro (Restart & Run All)
 ├── tests/                 # pytest: lógica, contrato de la cohorte y anti-fuga
-├── artifacts/             # modelos serializados (se generan con el notebook)
+├── artifacts/             # modelos y resultados causales (los genera el notebook)
 ├── app/                   # web app (Fase 5)
 ├── BITACORA.md            # cuaderno de decisiones de ingeniería
 └── .github/               # Quality Gate (CI) y plantillas de PR e issue

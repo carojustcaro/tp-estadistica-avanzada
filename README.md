@@ -3,7 +3,7 @@
 [![Quality Gate](https://github.com/carojustcaro/tp-estadistica-avanzada/actions/workflows/quality-gate.yml/badge.svg)](https://github.com/carojustcaro/tp-estadistica-avanzada/actions/workflows/quality-gate.yml)
 ![Python](https://img.shields.io/badge/python-3.11-blue)
 ![Datos](https://img.shields.io/badge/datos-NHANES%202017--2020-informational)
-![Estado](https://img.shields.io/badge/estado-Fase%204%20de%205-yellow)
+![Estado](https://img.shields.io/badge/estado-Fase%205%20de%205-blue)
 
 Trabajo Práctico Integrador de **Estadística Aplicada y Modelos de Regresión** (UCA, 2026). Modalidad individual.
 
@@ -70,12 +70,14 @@ El detalle de cada decisión, los supuestos violados y los experimentos fallidos
 │   ├── preprocessing.py   # partición única y pipelines sin fuga
 │   ├── regression.py      # MCO, Gauss-Markov, influencia, VIF
 │   ├── models.py          # torneo: logística, Naive Bayes, CART, Random Forest
-│   └── causal.py          # DAG, DoWhy (backdoor, IPW, refutaciones), DML y CATE
+│   ├── causal.py          # DAG, DoWhy (backdoor, IPW, refutaciones), DML y CATE
+│   └── export_app.py      # artefactos que consume la app
 ├── notebooks/
 │   └── TP_Integrador_Final.ipynb   # notebook maestro (Restart & Run All)
 ├── tests/                 # pytest: lógica, contrato de la cohorte y anti-fuga
 ├── artifacts/             # modelos y resultados causales (los genera el notebook)
-├── app/                   # web app (Fase 5)
+├── app/                   # web app en Streamlit (inicio, diagnóstico, predictivo, causal)
+├── informe/               # informe técnico (informe_tpi.pdf) y su fuente HTML
 ├── BITACORA.md            # cuaderno de decisiones de ingeniería
 └── .github/               # Quality Gate (CI) y plantillas de PR e issue
 ```
@@ -96,14 +98,32 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/TP_Integrador_Fina
 
 Semilla fija (`random_state = 42`) en toda la aleatoriedad.
 
+El informe técnico completo está en [`informe/informe_tpi.pdf`](informe/informe_tpi.pdf); se regenera con `python informe/generar_pdf.py` (requiere Microsoft Edge).
+
 ## Flujo de trabajo y calidad
 
 Marco Scrum con los cuatro roles ejercidos por una persona (modalidad individual):
 - **Project Lead:** issues por fase en milestones; cada cambio entra por PR a `main`.
 - **Backend & ML:** módulos en `src/` con funciones testeables; el notebook solo orquesta y narra.
 - **QA:** Quality Gate en GitHub Actions (`ruff` + `pytest`) y checklist de PR con veredicto `[APROBADO]` / `[BLOQUEADO]`. Tests anti-fuga: el preprocesamiento de Train no cambia al pasarle Test, y el PCA no se altera aunque Test se modifique.
-- **Frontend:** web app (Fase 5, pendiente).
+- **Frontend:** web app en Streamlit con 3 módulos interactivos y tests de humo (`tests/test_app.py`).
 
 ## Web app
 
-*Pendiente (Fase 5): módulos de diagnóstico/PCA, simulador predictivo y simulador causal.*
+App interactiva en Streamlit con estética plateada y celeste, en cinco secciones:
+
+| Sección | Qué permite |
+|---|---|
+| **Inicio** | La historia en 30 segundos: qué es la HbA1c, los hallazgos clave y la conclusión "predecir no es intervenir". |
+| **Explorar los datos** (diagnóstico) | Filtrar la muestra, comparar distribuciones y proyectar a cada persona en el mapa PC1–PC2 con biplot. |
+| **Simulador de riesgo** (What-Is) | Armar un perfil (o usar uno de ejemplo) y ver la probabilidad de HbA1c ≥ 5,7% con IC bootstrap y la explicación exacta por variable. |
+| **¿Y si fuera activo?** (What-If) | DAG interactivo para ver qué pasa al ajustar por el mediador o el colisionador, CATE por perfil, todas las estimaciones, semáforo de refutaciones y sensibilidad a un confusor oculto. |
+| **Cómo se hizo** | Método, limitaciones y descarga del informe. |
+
+La app no reentrena modelos: usa los artefactos de `artifacts/`, que se regeneran con `python -m src.export_app`.
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+Enlace público: *(completar después del deploy en Streamlit Community Cloud)*

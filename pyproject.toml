@@ -15,3 +15,12 @@ markers = [
     "datos: requiere los .xpt de NHANES en data/raw (python -m src.data_download)",
 ]
 filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]
+
+[tool.ruff.lint.per-file-ignores]
+# La app tiene textos de interfaz y HTML en línea: el largo de línea no aporta legibilidad ahí
+"app/**" = ["E501"]
+
+[tool.ruff.lint.isort]
+# Módulos propios. Sin esto, ruff decide según las carpetas presentes: en CI no existe data/ y
+# clasifica distinto el módulo app/data.py, lo que cambia el orden de imports esperado.
+known-first-party = ["src", "data", "ui"]

@@ -108,6 +108,16 @@ p, li {{ color: {TEXTO}; }}
 .stTabs [data-baseweb="tab"] {{ background: rgba(255,255,255,.55); border-radius: 12px 12px 0 0; padding: 8px 16px; font-weight: 700; }}
 .stTabs [aria-selected="true"] {{ background: #fff; color: {AZUL}; }}
 [data-testid="stSidebarNav"] a span {{ font-weight: 600; }}
+
+/* Pantallas angostas (celular, panel lateral abierto): las estrellas pasan arriba del texto */
+@media (max-width: 760px) {{
+  .hero {{ padding: 22px 20px 20px; }}
+  .hero .deco {{ position: static; margin-bottom: 8px; }}
+  .hero .arco {{ display: none; }}
+  .hero h1 {{ font-size: 1.65rem; }}
+  .hero p {{ font-size: .97rem; }}
+  .kpi {{ font-size: 1.6rem; }}
+}}
 </style>
 """
 

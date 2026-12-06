@@ -4,6 +4,7 @@
 ![Python](https://img.shields.io/badge/python-3.11-blue)
 ![Datos](https://img.shields.io/badge/datos-NHANES%202017--2020-informational)
 ![Estado](https://img.shields.io/badge/estado-Fase%205%20de%205-blue)
+[![App en vivo](https://img.shields.io/badge/app-en%20vivo-2e5bd8?logo=streamlit&logoColor=white)](https://tpi-estadistica-avanzada-cu.streamlit.app/)
 
 Trabajo Práctico Integrador de **Estadística Aplicada y Modelos de Regresión** (UCA, 2026). Modalidad individual.
 
@@ -126,4 +127,4 @@ La app no reentrena modelos: usa los artefactos de `artifacts/`, que se regenera
 streamlit run app/streamlit_app.py
 ```
 
-Enlace público: *(completar después del deploy en Streamlit Community Cloud)*
+**App publicada:** [https://tpi-estadistica-avanzada-cu.streamlit.app/](https://tpi-estadistica-avanzada-cu.streamlit.app/)

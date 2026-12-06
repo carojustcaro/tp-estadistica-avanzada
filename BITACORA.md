@@ -1,11 +1,18 @@
 # BITÁCORA DE INGENIERÍA — Actividad física y control glucémico en adultos de 50+ (NHANES 2017–2020)
 
 > Cuaderno de laboratorio y registro de decisiones. No es un resumen del notebook.
-> Modalidad individual: los cuatro roles Scrum (Project Lead, Backend & ML/Causal, Frontend, QA) los ejerce una sola persona; cada entrada indica con qué rol se tomó la decisión.
+> Modalidad individual: los cuatro roles Scrum los ejerce una sola persona. Cada entrada indica con qué rol se tomó la decisión y cierra con la firma del rol responsable y la revisión de QA.
+
+| Rol | Responsable | Alcance |
+|---|---|---|
+| Project Lead & Scrum Master | Carolina Uesato | Issues y milestones por fase, contrato de datos, merges a `main` |
+| Backend & ML / Causal Engineer | Carolina Uesato | `src/`, notebook maestro, modelos y estimación causal |
+| Frontend & UX/UI Engineer | Carolina Uesato | Web app en Streamlit (`app/`) y su deploy |
+| QA & Validation Engineer | Carolina Uesato | Quality Gate (ruff + pytest), pruebas anti-fuga, veredicto de cada PR |
 
 ---
 
-## Entrada 1 — Marco Estratégico e Hipótesis *(borrador, Sprint 0)*
+## Entrada 1 — Marco Estratégico e Hipótesis *(Sprint 0)*
 
 ### 1.1 Problema
 La prediabetes es silenciosa: la mayoría de quienes la tienen no lo sabe. La actividad física es una de las pocas palancas modificables y baratas. La pregunta para una política de salud preventiva es si promover la actividad física en adultos mayores **cambia** su control glucémico, o si solo acompaña a personas que, por otras razones (ingreso, educación, edad, salud previa), ya tienen mejor glucemia.
@@ -59,6 +66,10 @@ NHANES es una encuesta nacional con examen físico y laboratorio, de acceso púb
 - HbA1c mínima de 2,8%, fisiológicamente implausible (posible hemoglobinopatía o error): revisar en la Fase 2 con Cook y residuos estudentizados.
 - HbA1c máxima de 14,3% en personas sin diagnóstico: caso real pero extremo; decidir entre regresión robusta y transformación.
 - P_PFQ (limitación funcional) no se publicó en el ciclo 2017–2020. Se usan como proxy de salud previa la artritis y la ECV previa.
+
+**Resolución de los pendientes:** HbA1c &lt; 4% excluida como error de medición (Entrada 2.2); HbA1c alta conservada y evaluada con Cook, HC3 y Huber (Entrada 2.6); P_PFQ reemplazado por artritis y ECV previa en Z (Entrada 4.2).
+
+> ✍️ **Firma:** Carolina Uesato · Project Lead & Scrum Master · **Revisión QA:** aprobada · 2026-12-06
 
 ---
 
@@ -153,6 +164,8 @@ Target `prediabetes_plus` (HbA1c ≥ 5,7%, 49,9%). 25 features. StratifiedKFold(
 - **`activo`:** Lasso lo lleva a cero y queda 20º por permutación. No tiene valor predictivo una vez conocidas las demás variables. Pasa a la Fase 4 como pregunta causal.
 - **Desempeño modesto (AUC ≈ 0,66):** se acepta y se reporta. Sin glucemia ni antecedentes familiares, la prediabetes es difícil de anticipar con estas variables.
 
+> ✍️ **Firma:** Carolina Uesato · Backend & ML Engineer · **Revisión QA:** aprobada · 2026-12-06
+
 ## Entrada 3 — Autopsia de Experimentos Fallidos
 
 ### Experimento fallido #1 — Árbol CART sin restricciones (Fase 3.3)
@@ -178,6 +191,14 @@ Target `prediabetes_plus` (HbA1c ≥ 5,7%, 49,9%). 25 features. StratifiedKFold(
 - **Qué pasó:** el test de `missingness_model` falló con OR = ∞: el faltante simulado se generaba con un umbral determinista (`falta si a > 0,5`), lo que separa perfectamente las clases y la logística no converge.
 - **Corrección:** se simuló un mecanismo MAR probabilístico, P(falta) = logística(1,5·a).
 - **Lección:** los datos sintéticos de un test tienen que respetar los supuestos del método que se está probando.
+
+### Experimento fallido #5 — "Funciona en mi máquina": el lint fallaba solo en GitHub (Fase 5, QA)
+- **Qué pasó:** el PR #29 (app) tenía el Quality Gate en rojo, aunque `ruff` y `pytest` pasaban en local. El paso que fallaba era el lint, no los tests.
+- **Por qué:** ruff clasifica los imports como propios o de terceros según las carpetas que encuentra. En local existe `data/` (los `.xpt` descargados), así que el módulo `app/data.py` se trataba como propio; en GitHub esa carpeta no existe al momento del lint, `data` pasaba a "terceros" y ruff exigía otro orden de imports.
+- **Corrección:** `known-first-party = ["src", "data", "ui"]` en `pyproject.toml`. Se verificó moviendo temporalmente `data/` para reproducir el entorno de CI: el lint pasa en ambos casos.
+- **Lección:** el entorno de integración continua no es una copia de la máquina local. Las herramientas que infieren configuración del sistema de archivos tienen que configurarse de forma explícita.
+
+> ✍️ **Firma:** Carolina Uesato · QA & Validation Engineer, con Backend & ML · **Revisión Project Lead:** aprobada · 2026-12-06
 
 ## Entrada 4 — Formalización del Debate Causal
 
@@ -240,6 +261,8 @@ En adultos de 50+ sin diabetes diagnosticada, ¿cuánto cambia la HbA1c si una p
 - **Dosis-respuesta (actividad recreativa, horas/semana):** −0,002 por hora; 5 h vs. 0: −0,01 [−0,04; +0,02].
 
 **Conclusión causal:** no hay evidencia de que cumplir la recomendación de actividad física reduzca la HbA1c en esta población. Si el efecto existe, es menor a ≈ 0,05 puntos. La asociación cruda era mayormente confusión. Esto no contradice los ensayos de estilo de vida, que combinan dieta, ejercicio y pérdida de peso en personas con prediabetes diagnosticada.
+
+> ✍️ **Firma:** Carolina Uesato · Backend & ML / Causal Engineer · **Revisión QA:** aprobada · 2026-12-06
 
 ## Entrada 5 — Trazabilidad y Uso Ético de Asistentes de IA
 
@@ -313,4 +336,13 @@ En adultos de 50+ sin diabetes diagnosticada, ¿cuánto cambia la HbA1c si una p
   - *Decisiones:* la app no reentrena (usa artefactos auditados, versionados en `artifacts/`); el intervalo de la probabilidad sale de un bootstrap del modelo; la explicación por caso es la descomposición exacta del log-odds; la paleta de gráficos (azul cobalto, coral, verde azulado) se validó para daltonismo.
   - *Errores detectados al revisar la app en el navegador:* etiquetas del biplot apiladas en el origen (en Plotly el texto va en la cola de la flecha), etiquetas del medidor cortadas, DAG demasiado chico en disposición horizontal, leyenda encima del título, ejes del mapa de calor tratados como numéricos y comas del texto reemplazadas por puntos al formatear miles. Además, un f-string con barra invertida que no corre en Python 3.11 (lo detectó ruff). Todos corregidos.
 
+- **Sesión IA-12 · 2026-12-06** · Cierre: figura descriptiva, limpieza del notebook, CI y deploy.
+  - *Pedido de la autora:* respaldar con una figura las cifras descriptivas de la cohorte que el informe solo narraba, y definir qué se entiende por "palanca".
+  - *Producido:* tabla y figura descriptivas en la Sección 0 del notebook (nueva Figura 1 del informe) y la definición de palanca (sección 1.2).
+  - *Error detectado:* el notebook creció de 1,5 a 6,4 MB por mensajes espurios de `joblib` en Windows (limpieza de memmapping). Se desactivó el memmapping (`parallel_config(max_nbytes=None)`) y volvió a 1,6 MB sin salidas de error y con los mismos resultados.
+  - *Error detectado:* el lint fallaba solo en GitHub (experimento fallido #5).
+  - *Deploy:* app publicada en https://tpi-estadistica-avanzada-cu.streamlit.app/ y verificada en el navegador. Se corrigió el encabezado en pantallas angostas (las estrellas tapaban el texto).
+
 **Criterio general de uso:** la IA propuso código, tests y redacción; cada número del notebook y de la bitácora sale de una ejecución reproducible (`Restart & Run All` + `pytest`), y cada decisión metodológica la revisa y aprueba la autora en el PR correspondiente (veredicto QA).
+
+> ✍️ **Firma:** Carolina Uesato · Project Lead & Scrum Master · **Revisión QA:** aprobada · 2026-12-06

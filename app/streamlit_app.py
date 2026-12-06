@@ -18,7 +18,7 @@ if str(APP) not in sys.path:
 import ui  # noqa: E402
 
 st.set_page_config(page_title="HbA1c · predecir vs. intervenir", page_icon="⭐", layout="wide",
-                   initial_sidebar_state="expanded")
+                   initial_sidebar_state="auto")
 ui.setup("app")
 
 paginas = [

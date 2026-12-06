@@ -22,7 +22,7 @@ fases = [
     ("3", "Torneo predictivo", "Logística regularizada, Naive Bayes, CART podado y Random Forest con validación "
      "cruzada estratificada, calibración y MDI vs. permutación."),
     ("4", "Inferencia causal", "DAG, criterio backdoor en DoWhy, IPW, refutaciones, Double ML y CATE en EconML."),
-    ("5", "Producto", "Repositorio modular, 54 tests en GitHub Actions, bitácora de decisiones y esta app."),
+    ("5", "Producto", "Repositorio modular, 61 tests en GitHub Actions, bitácora de decisiones y esta app."),
 ]
 cols = st.columns(5)
 for col, (n, titulo, texto) in zip(cols, fases, strict=False):

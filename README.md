@@ -126,4 +126,4 @@ La app no reentrena modelos: usa los artefactos de `artifacts/`, que se regenera
 streamlit run app/streamlit_app.py
 ```
 
-Enlace público: *(completar después del deploy en Streamlit Community Cloud)*
+**App publicada:** https://tpi-estadistica-avanzada-cu.streamlit.app/

@@ -24,6 +24,7 @@ NOTEBOOK = ROOT / "notebooks" / "TP_Integrador_Final.ipynb"
 
 # Orden de aparición de los gráficos en el notebook
 NOMBRES = [
+    "f0_descriptivos",
     "f1_faltantes", "f1_qq_hba1c", "f1_activos_educacion", "f1_hba1c_etnia",
     "f2_residuos", "f2_cook", "f2_pca_scree",
     "f3_poda_ccp", "f3_oob", "f3_roc", "f3_calibracion", "f3_mdi_permutacion",

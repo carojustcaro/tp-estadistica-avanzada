@@ -2,7 +2,7 @@
 
 > Cuaderno de laboratorio y registro de decisiones. No es un resumen del notebook.
 > Modalidad individual: los cuatro roles Scrum (Project Lead, Backend & ML/Causal, Frontend, QA) los ejerce una sola persona; cada entrada indica con qué rol se tomó la decisión.
-
+> Entradas 1 a 5 firmadas por Carolina Uesato, responsable de los cuatro roles Scrum (Project Lead, Backend & ML, Frontend y QA) en modalidad individual.
 ---
 
 ## Entrada 1 — Marco Estratégico e Hipótesis *(borrador, Sprint 0)*

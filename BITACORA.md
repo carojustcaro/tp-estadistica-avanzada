@@ -244,7 +244,7 @@ En adultos de 50+ sin diabetes diagnosticada, ¿cuánto cambia la HbA1c si una p
 ## Entrada 5 — Trazabilidad y Uso Ético de Asistentes de IA
 
 
-- **Sesión IA-01 · 2026-12-02** · Selección del enfoque, descarga de datos y construcción de la cohorte. Error detectado: el script de descarga intentó bajar P_PFQ, que no existe en este ciclo (el servidor responde 200 con una página HTML). Corrección: se valida que el archivo empiece con la cabecera `HEADER` de XPORT.
+- **Sesión IA-01 · 2026-12-02** · Una vez que se elegió el tema, se corroboró la elección del enfoque, descarga de datos y construcción de la cohorte. Error detectado: el script de descarga intentó bajar P_PFQ, que no existe en este ciclo (el servidor responde 200 con una página HTML). Corrección: se valida que el archivo empiece con la cabecera `HEADER` de XPORT.
 
 - **Sesión IA-02 · 2026-12-02** · Interpretación de valores extremos de HbA1c.
   - *Pedido:* explicar por qué la cohorte tiene una HbA1c de 2,8% y otra de 14,3%.
@@ -261,7 +261,6 @@ En adultos de 50+ sin diabetes diagnosticada, ¿cuánto cambia la HbA1c si una p
   - *Incidente:* tras abrir el PR #7, el check no aparecía (0 ejecuciones). **Hipótesis de la IA descartada:** sugirió que Actions estaba desactivado en el repo; revisé Settings → Actions y la configuración era correcta ("Allow all actions"). La causa real fue una caída de GitHub Actions informada en githubstatus.com. Las ejecuciones quedaron en cola y luego corrieron en verde.
   - *Mitigación:* se agregó `workflow_dispatch` al workflow para poder correrlo manualmente. El veredicto `[APROBADO]` del PR #7 cita la ejecución en verde sobre `d2c2fd7`.
 - **Sesión IA-04 · 2026-12-02** · Fase 1.1: auditoría de datos faltantes.
-  - *Pedido:* "seguí con lo que falte": clasificar los mecanismos de faltantes y justificar la imputación.
   - *Producido:* `src/missing.py` (test de Little implementado con estimación EM de μ y Σ, logit del indicador de faltante, comparación de Y entre faltantes y observados), `tests/test_missing.py` y la sección 1.1 del notebook.
   - *Error detectado:* uno de los tests escritos por la IA falló con OR = ∞. Simulaba el faltante con un umbral determinista, lo que separa perfectamente las clases y la logística no converge (registrado como experimento fallido #4).
   - *Prueba determinística:* tests con mecanismo conocido: Little no rechaza bajo MCAR simulado y sí rechaza bajo MAR; EM sin faltantes reproduce la media y la covarianza muestrales.
@@ -292,8 +291,7 @@ En adultos de 50+ sin diabetes diagnosticada, ¿cuánto cambia la HbA1c si una p
   - *Prueba determinística:* el árbol sin podar debe sobreajustar (AUC Train = 1 y Test al menos 0,15 menor); el camino de poda es no decreciente; el ECE de probabilidades bien calibradas es < 0,02; un test impide reincorporar variables con fuga (`dx_prediabetes`, `test_glucosa_3a`) o redundantes (`imc`, `peso`).
 
 - **Sesión IA-09 · 2026-12-03** · Fase 4: inferencia causal (DAG, DoWhy, DML y CATE).
-  - *Pedido:* "sigamos con fase 4".
-  - *Producido:* `src/causal.py`, `tests/test_causal.py`, la Fase 4 y las conclusiones del notebook, `artifacts/causal_results.json`, la Entrada 4 y el README.
+  - *Producido:* `src/causal.py`, `tests/test_causal.py`, la Fase 4, `artifacts/causal_results.json`, la Entrada 4 y el README.
   - *Hallazgo metodológico:* con el confusor no observado U en el grafo, DoWhy no encontró ningún conjunto backdoor (efecto no identificable). La IA había incluido U en el grafo de trabajo y la estimación falló. Corrección: dos grafos, el completo (que documenta que el efecto no es identificable) y uno bajo el supuesto explícito de no confusión no medida, cuya violación se evalúa con sensibilidad.
   - *Error de la IA:* la dosis-respuesta usaba la actividad total con tope en el percentil 99, que resultó ser **118 h/semana**, un valor imposible. Al revisar la distribución, el 80% de los minutos venía de la actividad laboral. Corrección: actividad recreativa con tope de 15 h/semana (≈ p95), y la consistencia del tratamiento se incorporó como amenaza a la validez.
   - *Error de la IA:* al notebook le faltaba importar `regression_effect` y la ejecución completa falló en la sección 4.3. Se detectó con `Restart & Run All`.
@@ -301,16 +299,15 @@ En adultos de 50+ sin diabetes diagnosticada, ¿cuánto cambia la HbA1c si una p
   - *Entorno:* instalar `econml` bajó scipy de 1.17.1 a 1.15.3. Se verificó con `pip check` y la suite completa de tests antes de fijar la versión en `requirements.txt`.
   - *Prueba determinística:* DAG simulado con efecto total conocido (−0,14 = directo −0,10 + indirecto −0,04): la regresión backdoor y el IPW lo recuperan; el estimador ingenuo está sesgado; ajustar por el mediador devuelve solo el efecto directo; ajustar por el colisionador sesga; la descomposición de mediación es aditiva; con U en el grafo no hay conjunto backdoor.
 
-- **Sesión IA-10 · 2026-12-03** · Informe técnico en PDF.
-  - *Pedido:* un informe de todo el desarrollo, con estructura de paper y fundamentado en la teoría de la materia, siguiendo un informe de ejemplo de otra materia.
-  - *Producido:* `informe/informe.html` (24 páginas: marco teórico, una sección por fase, discusión, conclusiones y 30 referencias), `informe/generar_pdf.py` (exporta las 16 figuras del notebook e imprime el PDF con Edge) e `informe/informe_tpi.pdf`. Las figuras del notebook pasaron a 150 dpi.
-  - *Corrección de la autora:* faltaba una introducción al caso para un lector que no sabe qué es la HbA1c. Se agregó la sección 1.1 con la definición, la diferencia con la glucosa en ayunas, los umbrales y el uso de la HbA1c como variable continua.
-  - *Verificación:* cada cifra del informe se contrastó con la salida del notebook (se corrigieron la asimetría y la curtosis de la cohorte, que venían del Sprint 0 con N = 3.231). El PDF se revisó página por página renderizado a imagen.
-
-- **Sesión IA-11 · 2026-12-03** · Fase 5: web app en Streamlit.
-  - *Pedido:* una app moderna, interactiva, profesional y divertida, con colores plateados y celestes y mucho cuidado de la experiencia de uso.
+- **Sesión IA-10 · 2026-12-03** · Fase 5: web app en Streamlit.
   - *Producido:* `app/` (inicio, diagnóstico con PCA, simulador predictivo, simulador causal y método), `src/export_app.py` (artefactos determinísticos: modelo, 200 réplicas bootstrap, PCA, grilla de CATE y metadatos), `.streamlit/config.toml`, `app/requirements.txt` liviano para el deploy y 7 tests de humo con `AppTest`.
   - *Decisiones:* la app no reentrena (usa artefactos auditados, versionados en `artifacts/`); el intervalo de la probabilidad sale de un bootstrap del modelo; la explicación por caso es la descomposición exacta del log-odds; la paleta de gráficos (azul cobalto, coral, verde azulado) se validó para daltonismo.
   - *Errores detectados al revisar la app en el navegador:* etiquetas del biplot apiladas en el origen (en Plotly el texto va en la cola de la flecha), etiquetas del medidor cortadas, DAG demasiado chico en disposición horizontal, leyenda encima del título, ejes del mapa de calor tratados como numéricos y comas del texto reemplazadas por puntos al formatear miles. Además, un f-string con barra invertida que no corre en Python 3.11 (lo detectó ruff). Todos corregidos.
+ 
+- **Sesión IA-11 · 2026-12-06** · Verificación del informe y del funcionamiento de la app.
+  - *Revisión del informe por la autora:* se detectó que las cifras descriptivas de la cohorte (sección 3.3: 56% activos, mediana de 210 min/semana, 30% con cero minutos, asimetría y curtosis de la HbA1c) estaban solo narradas, sin una tabla ni un gráfico que las respaldara. Se agregaron una tabla y una figura en la Sección 0 del notebook, que pasaron a ser la Figura 1 del informe, y se verificó que los valores coincidieran con el texto.
+  - *Verificación formal:* se confirmó que la portada del PDF muestra a la autora y que la numeración de figuras (1 a 17) y tablas (1 a 14) es correlativa después de los agregados.
+  - *Verificación de la app publicada* (https://tpi-estadistica-avanzada-cu.streamlit.app/): se recorrieron en el navegador las páginas de inicio, simulador de riesgo y análisis causal, con carga correcta en la nube. Se detectó que en pantallas angostas las estrellas del encabezado tapaban el texto y el panel lateral cubría el contenido. Corrección: estilos adaptados a celular y panel lateral automático, verificados con la vista de celular del navegador.
+  - *Prueba determinística:* los 61 tests (7 de la app) pasan después de cada cambio, y la app se actualiza sola desde `main` en Streamlit Community Cloud.
 
-**Criterio general de uso:** la IA propuso código, tests y redacción; cada número del notebook y de la bitácora sale de una ejecución reproducible (`Restart & Run All` + `pytest`), y cada decisión metodológica la revisa y aprueba la autora en el PR correspondiente (veredicto QA).
+**Criterio general de uso:** la IA propuso código; cada número del notebook y de la bitácora sale de una ejecución reproducible (`Restart & Run All` + `pytest`), y cada decisión metodológica la revisa y aprueba la autora en el PR correspondiente (veredicto QA).

@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import streamlit as st
-import ui
 
 import data
+import ui
 
 ui.setup("inicio")
 meta, causal = data.meta(), data.causal()

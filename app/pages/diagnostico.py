@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import plotly.express as px
 import streamlit as st
-import ui
 
 import data
+import ui
 
 ui.setup("diagnostico")
 df, meta = data.cohorte(), data.meta()

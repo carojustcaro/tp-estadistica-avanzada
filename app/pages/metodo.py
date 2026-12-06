@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import streamlit as st
-import ui
 
 import data
+import ui
 
 ui.setup("metodo")
 meta = data.meta()

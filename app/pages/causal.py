@@ -5,9 +5,9 @@ from __future__ import annotations
 import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
-import ui
 
 import data
+import ui
 
 ui.setup("causal")
 cr, grid = data.causal(), data.cate_grid()
